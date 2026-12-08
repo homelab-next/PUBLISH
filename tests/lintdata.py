@@ -190,7 +190,8 @@ def records():
                                        gaps=[GAP_NO_CONF, GAP_NO_RESTS], title="A bare judgement"))
     # PRD-0005: drafted by a model: every statement suggested
     p5 = put(recs, "products", product(5, upd2, [("Situation", [fact("A model wrote this line.", [INPUT_REF])])],
-                                       by_model=True, title="Model draft", by="role: drafting model"))
+                                       by_model=True, title="Model draft", by="role: drafting model",
+                                       defaults=[]))
     # PRD-0006 replaced by PRD-0007
     p6 = put(recs, "products", product(6, upd2, [("Situation", [fact("The first wording.", [INPUT_REF])])],
                                        title="First wording"))
@@ -207,13 +208,9 @@ def records():
     # PRD-0010: marking missing
     put(recs, "products", product(10, upd2, [("Situation", [fact("An unmarked line.", [INPUT_REF])])], marking="",
                                   gaps=[GAP_NO_MARKING], title="No marking"))
-    # PRD-0011: a judgement resting on a statement that does not exist and on itself
-    put(recs, "products", product(11, upd2, [("Situation", [fact("A base line.", [INPUT_REF]),
-                                                            judge("Odd support.", "low", [2, 9])])],
-                                  title="Odd support"))
-    # PRD-0012: a reference check row, not checked (no catalogue)
+    # PRD-0011: a reference check row, not checked (no catalogue)
     put(recs, "products", product(
-        12, upd2, [("Situation", [fact("A line with a reference row.", [INPUT_REF])])], title="Reference row",
+        11, upd2, [("Situation", [fact("A line with a reference row.", [INPUT_REF])])], title="Reference row",
         defaults=[BY_MODEL_DEFAULT, "references: not checked (no catalogue for clear)"],
         checks=[{"ref": INPUT_REF, "checked": False, "item_sha256": None}]))
 

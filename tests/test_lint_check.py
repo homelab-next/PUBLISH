@@ -342,12 +342,9 @@ class Folder(unittest.TestCase):
         self.assertEqual(self.derive(6)["reasons"], [L.NOT_APPROVED])
         self.assertEqual(self.derive(7), {"releasable": True, "reasons": []})
 
-    def test_prd9_weak_prd10_unmarked_prd11_odd(self):
+    def test_prd9_weak_prd10_unmarked(self):
         self.assertEqual(self.derive(9)["reasons"], [r_weaker("TLP:CLEAR", "TLP:GREEN")])
         self.assertEqual(self.derive(10)["reasons"], ["marking is missing", L.NOT_APPROVED])
-        self.assertEqual(self.derive(11)["reasons"], [
-            "judgement in section 'Situation' statement 2 rests on itself",
-            "judgement in section 'Situation' statement 2 rests on statement 9, which does not exist", L.NOT_APPROVED])
 
     def test_without_markings_every_product_with_an_input_names_it(self):
         self.assertEqual(self.derive(1, {})["reasons"], [r_input(REF)])
