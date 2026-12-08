@@ -15,13 +15,13 @@ import os
 import sys
 import traceback
 
-from . import act, catalogue, context, contract, describe, intake, serve, snapshot, store, template
+from . import act, catalogue, checkcmd, context, contract, describe, intake, serve, snapshot, store, template
 from .canon import dumps
 from .model import FORMATS, FOR_WORDS, TOKEN
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "examples")
-COMMANDS = ("describe", "catalogue", "get", "list", "gaps", "template", "draft", "check", "render", "export", "scenarios", "add",
-            "approve", "reject")
+COMMANDS = ("describe", "catalogue", "get", "list", "gaps", "template", "draft", "check", "lint", "render", "export", "scenarios",
+            "add", "approve", "reject")
 WRITES = ("add", "approve", "reject")
 
 
@@ -67,6 +67,9 @@ def parser():
     sub.add_parser("draft", parents=[common], help="an empty product form for a template").add_argument("--template", required=True)
     sub.add_parser("check", parents=[common, snaps, marks], help="whether a product is releasable, with every reason"
                    ).add_argument("id")
+    lin = sub.add_parser("lint", parents=[common, snaps], help="the independent checker over the data folder (not the product "
+                                                               "check, which is `check`)")
+    lin.add_argument("--as-of", help="YYYY-MM-DD: a record dated after it is noted")
     ren = sub.add_parser("render", parents=[common, snaps, marks], help="print a product for a person to read")
     ren.add_argument("id")
     ren.add_argument("--format", default="markdown", help=" or ".join(FORMATS))
@@ -97,7 +100,7 @@ def _limit(value):
 def text_of(document):
     """An answer as the text form: the status line first, then the notes, then what it says."""
     data = document["data"]
-    if document["command"] == "check":
+    if document["command"] in ("check", "lint"):
         return "\n".join([data["text"]] + [f"note: {note}" for note in document["notes"]]) + "\n"
     head = document["trust"]["line"] if document.get("trust") else "status: none"
     out = [head] + [f"note: {note}" for note in document["notes"]]
@@ -176,6 +179,11 @@ def main(argv=None):
         if command == "scenarios":
             from . import scenarios
             document, code = scenarios.answer(scenarios.run_all())
+            _print(document, as_json)
+            return code
+        if command == "lint":
+            document, code = checkcmd.run(args.data if args.data is not None else DATA, list(args.catalogue), args.as_of,
+                                          args.data is not None)
             _print(document, as_json)
             return code
         overlay = context.load(context.resolve(args.context, os.environ))

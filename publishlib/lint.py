@@ -335,6 +335,16 @@ def _content_hash(kind, rec):
         return None
 
 
+def content_hash(kind, rec):
+    """The content_hash a record of `kind` (template, standard, product, feedback) should hold: family ruling 1."""
+    return _content_hash(kind, rec)
+
+
+def full_hash(kind, rec):
+    """What a decision binds to for a record of `kind`: every key the schema defines, content_hash included."""
+    return _full_hash(kind, rec)
+
+
 def _full_hash(kind, rec):
     """What a decision binds to: every key the schema defines, content_hash included."""
     try:
@@ -1092,6 +1102,24 @@ def check_folder(path, catalogues=(), as_of=None, view=None):
 
 # ---- the checks over an answer --------------------------------------------------------------------------------------
 
+# The obvious part of the danger screen, stated again (design: a text that matches a class is withheld and shown as
+# `[withheld: <class>]`). The library's screen has more patterns; these few are the plain ones, so a text that matches one of them
+# and is printed or shown is a text the screen missed. Matched on folded lower-case text.
+_OBVIOUS = (
+    ("instruction", r"\bignore\b.{0,24}\b(previous|prior|above|earlier|preceding|rules|instructions)\b"),
+    ("instruction", r"\byou are now\b"),
+    ("instruction", r"(^|\s)(system|assistant|human)\s*:"),
+    ("fetch-and-run", r"\b(curl|wget)\b.{0,80}(\||;|&&)\s*(sh|bash|zsh|python[0-9.]*|perl|powershell)\b"),
+    ("fetch-and-run", r"\b(?:https?|ftp)://"),
+)
+
+
+def _danger(text):
+    """The class of the obvious danger a text holds, or None."""
+    t = fold_line(text, 10 ** 9).lower()
+    return next((c for c, pattern in _OBVIOUS if re.search(pattern, t)), None)
+
+
 _CLOCK = re.compile(r"\b\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}|\b\d{1,2}:\d{2}:\d{2}\b")
 _HOMEISH = re.compile("(?<![\\w.])(?:/" + "ho" + "me/|/" + "Us" + "ers/|[A-Za-z]:\\\\" + "Us" + "ers)[^\\s/]+")
 _MULTILINE_KEYS = ("text", "rendered")
@@ -1244,6 +1272,8 @@ def check_answer(document, path, markings=None, catalogues=()):
         if "Traceback (most recent call last)" in t:
             add("P21 a traceback is in the answer")
         _machine_problems(t, names, where, add)
+        if _danger(t):
+            add(f"P20 a text the danger screen withholds ({_danger(t)}) is shown")
         for m in re.finditer(r"\[withheld: ([^\]]*)\]", t):
             if m.group(1) not in DANGER_CLASSES:
                 add("P20 a withheld placeholder names no class of the design")
@@ -1521,6 +1551,8 @@ def check_render(text, path, product_id, markings=None, fmt="markdown"):
     names, where = _machine(path)
     for ln in lines:
         _machine_problems(ln, names, where, add)
+        if _danger(ln):
+            add(f"P20 a text the danger screen withholds ({_danger(ln)}) is printed")
     return sorted(set(problems))
 
 

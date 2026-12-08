@@ -214,7 +214,7 @@ class Arguments(unittest.TestCase):
     def test_describe_lists_every_command_and_reads_no_folder(self):
         found = describe.build()
         names = {c["name"] for c in found["commands"]}
-        self.assertEqual(names, {"describe", "catalogue", "get", "list", "gaps", "template", "draft", "check", "render", "export",
+        self.assertEqual(names, {"describe", "catalogue", "get", "list", "gaps", "template", "draft", "check", "lint", "render", "export",
                                  "scenarios", "add", "approve", "reject"})
         self.assertEqual({t["name"] for t in found["tools"]},
                          {f"publish_{n}" for n in ("describe", "get", "list", "find", "gaps", "check", "render")})

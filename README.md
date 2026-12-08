@@ -5,16 +5,16 @@ PUBLISH: Products, Updates, Briefs, Longforms, Insights, Stories, Highlights.
 **PUBLISH sends nothing and releases nothing.** It holds product formats and analytic standards, checks a product somebody filled in
 against them, and prints it. It contacts no system and writes only its own records under `--data DIR`. `releasable: yes` is a
 check of form and of a stated approval, not a check of truth; `approved-stated` is a claim written in a file, not an
-authenticated record; the host (CASE, a person) keeps the release gate. Usable for exercises only: it has not been reviewed by a
-person.
+authenticated record; the host (CASE, a person) keeps the release gate. Status: Usable for exercises only: it has not been reviewed by a
+person. PUBLISH sends nothing.
 
 - **Built:** records `publish-template/1`, `publish-standard/1`, `publish-product/1`, `publish-feedback/1`, `publish-decision/1`;
   `template` and `draft` forms; `add` (TOML or JSON as hostile input); `approve` and `reject` (stated); THE CHECK (`check`, derived on
   every read and never stored); `render` (markdown or text); `feedback` records and `export --for asq|learn`; `get`, `list`, `gaps`,
   `catalogue`, `describe`; reference checks against `--catalogue` snapshots; the read-only MCP server; the private overlay; shipped
-  invented examples made by running the library; scenarios; a seeded fuzz.
-- **Not built:** the independent checker (`publishlib/lint.py` is another author's work; the hook `publishlib/checkhook.py` says
-  nothing until it is wired in), authenticated decisions, sending, distribution, audience management beyond a role name, a web
+  invented examples made by running the library; scenarios with deliberate breaks; a seeded fuzz; the independent checker
+  (`publishlib/lint.py`, another author's work), run before every write is kept and by `publish lint`.
+- **Not built:** authenticated decisions, sending, distribution, audience management beyond a role name, a web
   interface, automatic staleness handling, `review-due` and `lapsed` flags.
 
 Python 3.11 or later, standard library only. Licence: Apache-2.0. Design: `docs/design.md` (the decisions in `docs/decisions.md`
@@ -30,6 +30,9 @@ publish check PRD-0001                       # no marking supplied for its input
 publish check PRD-0002 --json
 publish check PRD-0004 --marking hunt:HNT-0001=TLP:AMBER --marking hunt:HNT-0002=TLP:GREEN
 ```
+
+The reasons come in one order: the template that is not stored, the required sections, each statement in order, the marking, the
+marking against the strictest input, the inputs with no marking (sorted), and last the approval. A reason is said once.
 
 A product is not releasable when: a required section of its template is missing or empty; a fact has no basis; a judgement has no
 confidence word of the standard, or rests on nothing, on itself or on a statement that does not exist; a statement has no `kind`
@@ -59,6 +62,7 @@ publish add publishlib/data/inbox/product-weekly-status.toml --date 2026-01-02
 publish approve PRD-0002 --by "B. Reviewer" --date 2026-03-12
 publish reject PRD-0002 --by "B. Reviewer" --date 2026-03-12 --reason "The basis is too thin."
 publish scenarios
+publish lint                                 # exit 3: the independent checker over the folder; only notes (`check` is the product check)
 publish get PRD-9999                         # exit 2: unknown ID
 ```
 
@@ -75,8 +79,19 @@ read. A gap alone is exit 0; `releasable: no` is an answer, so exit 0.
 
 `publish render` prints the marking first and last, facts and judgements visibly distinct (a fact with its basis; a judgement with
 its confidence and the statements it rests on), suggested text labelled `[SUGGESTED]`, and every text through the danger screen
-(`[withheld: <class>]`). A product that is not releasable is printed only with a first line `NOT RELEASABLE: <every reason>`; its
-marking is then the second line. Nothing is written or sent, and the same records give the same bytes.
+(`[withheld: <class>]`). The marking is always the first and the last line (a missing or unknown marking is printed as `TLP:RED`). A
+product that is not releasable is printed only with the first line after the marking saying `NOT RELEASABLE: <every reason>`.
+Nothing is written or sent, and the same records give the same bytes.
+
+### The independent checker
+
+`publish lint [--data DIR] [--catalogue FILE]... [--as-of D] [--json]` runs `publishlib/lint.py`, written by another author from the
+design alone, over the data folder: exit 0 clean, 3 only notes, 1 a problem, 2 the folder cannot be read. The word `check` is the
+product check, so the folder check is `lint`. Every write (`add`, `approve`, `reject` with `--data`) is checked before it is kept: a
+hard problem the write would ADD refuses it (exit 1, the checker's reasons shown, nothing written). The shipped examples lint
+clean with their five catalogue snapshots (exit 3: four notes, the deliberate `rests on` gaps of PRD-0010 and the superseded
+template PRD-0007 follows):
+`publish lint --catalogue publishlib/data/catalogues/hunt-example.json` (and `clear`, `assess`, `learn`, `harden`).
 
 ### The MCP server
 

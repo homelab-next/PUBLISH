@@ -48,6 +48,8 @@ COMMANDS = (
     {"name": "check", "emits": contract.ANSWER, "arguments": ["id", "marking", "catalogue"], "action_effect": "read-only",
      "example": ["check", "PRD-0001", "--marking", "hunt:HNT-0001=TLP:AMBER", "--marking", "clear:INC-0001=TLP:GREEN", "--json"],
      "unknown": ["check", "PRD-9999", "--json"]},
+    {"name": "lint", "emits": contract.ANSWER, "arguments": ["catalogue", "as-of"], "action_effect": "read-only",
+     "example": ["lint", "--catalogue", "publishlib/data/catalogues/hunt-example.json", "--as-of", "2026-12-01", "--json"]},
     {"name": "render", "emits": contract.ANSWER, "arguments": ["id", "format", "marking", "catalogue"],
      "action_effect": "read-only",
      "example": ["render", "PRD-0001", "--format", "text", "--marking", "hunt:HNT-0001=TLP:AMBER", "--marking",
