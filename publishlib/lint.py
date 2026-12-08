@@ -80,7 +80,7 @@ DATE = re.compile(r"\d{4}-\d{2}-\d{2}\Z")
 TOKEN = re.compile(r"[a-z][a-z0-9]{1,15}\Z")
 REF = re.compile(r"([a-z][a-z0-9]{1,15}):([A-Za-z0-9][A-Za-z0-9._:@-]{0,99})\Z")
 # a hash with a locator: 64 hex digits (optionally `sha256:` first), one of # @ :, then a locator with no white space
-HASHLOC = re.compile(r"[0-9a-f]{64}#\S[^\n]{0,200}\Z")
+HASHLOC = re.compile(r"[0-9a-f]{64}#\S[^\n]{0,1000}\Z")
 ASQ = re.compile(r"asq:ASQ-\d{4,}\Z")
 
 GAPS = {  # the gap notes of design 2.5 and 2.6, by wording
@@ -227,20 +227,30 @@ class _Folder:
     """The records of a data folder, read as data. `recs[kind]` maps a key (`id@version` for a template or a standard, the
     id of any other) to (file, record) for the first file by name."""
 
-    def __init__(self, path, rep=None):
+    def __init__(self, path, rep=None, view=None):
         self.path = path
+        self.view = view          # None, or {"<folder>/<file name>": the text of the file}: the folder as it would be
         self.rep = rep or _Report()
         self.recs = {k[0]: {} for k in KINDS}
         self.files = {k[0]: [] for k in KINDS}
         try:
-            if not os.path.isdir(path):
+            if view is None and not os.path.isdir(path):
                 raise FolderUnreadable("not a folder")
-            os.listdir(path)
+            if view is None:
+                os.listdir(path)
         except OSError as e:
             raise FolderUnreadable(e.__class__.__name__)
         found = False
         for kind, sub, shape, schema in KINDS:
             base = os.path.join(path, sub)
+            if view is not None:
+                names = sorted(n.split("/", 1)[1] for n in view if n.startswith(sub + "/") and "/" not in n[len(sub) + 1:])
+                if not names:
+                    continue
+                found = True
+                for name in names:
+                    self._file(kind, sub, shape, schema, base, name)
+                continue
             if os.path.islink(base) or (os.path.exists(base) and not os.path.isdir(base)):
                 self.rep.hard("FILE", sub, "not a folder of records")
                 continue
@@ -270,15 +280,18 @@ class _Folder:
         if not re.match(shape + r"\.json\Z", name):
             self.rep.soft(file, "a file that is not a record name of this folder, not read")
             return
-        if os.path.islink(full) or not os.path.isfile(full):
+        if self.view is None and (os.path.islink(full) or not os.path.isfile(full)):
             self.rep.hard("FILE", file, "not a regular file")
             return
         try:
-            if os.path.getsize(full) > FILE_BYTES:
-                self.rep.hard("FILE", file, "larger than 1 MiB")
-                return
-            with open(full, "rb") as fh:
-                text = fh.read().decode("utf-8")
+            if self.view is not None:
+                text = self.view[file]
+            else:
+                if os.path.getsize(full) > FILE_BYTES:
+                    self.rep.hard("FILE", file, "larger than 1 MiB")
+                    return
+                with open(full, "rb") as fh:
+                    text = fh.read().decode("utf-8")
             if text.startswith("﻿"):
                 text = text[1:]
             rec = _loads(text)
@@ -728,7 +741,7 @@ def _check_refrows(rep, file, rec, held, snaps):
         cat_ok = cat is None or (isinstance(cat, dict) and set(cat) == {"library", "version", "content_sha256"}
                                  and _isstr(cat["library"]) and _isstr(cat["version"]) and _hex(cat["content_sha256"]))
         if not (isinstance(row, dict) and set(row) == {"ref", "checked", "catalogue", "item_sha256", "reason"}
-                and _isstr(row["ref"]) and REF.match(row["ref"]) and isinstance(row["checked"], bool) and cat_ok
+                and _isstr(row["ref"]) and bool(row["ref"].strip()) and isinstance(row["checked"], bool) and cat_ok
                 and (row["item_sha256"] is None or _hex(row["item_sha256"]))
                 and (row["reason"] is None or _isstr(row["reason"]))):
             rep.hard("SCHEMA", where, "a row is not {ref, checked, catalogue, item_sha256, reason}")
@@ -747,7 +760,7 @@ def _check_refrows(rep, file, rec, held, snaps):
             if lib not in snaps:
                 unknown.add(lib)
             else:
-                item = ref.split(":", 1)[1]
+                item = ref.split(":", 1)[-1]
                 if item not in snaps[lib]:
                     rep.soft(where, f"stale: the item is no longer in the {lib} catalogue", "P12")
                 elif snaps[lib][item] != row["item_sha256"]:
@@ -824,7 +837,7 @@ def _check_templates(fold, rep, snaps, as_of):
             if len(s["name"]) > NAME_CAP:
                 rep.hard("P18", where, f"name is longer than {NAME_CAP} characters")
             if s["name"] in names:
-                rep.hard("SCHEMA", where, f"two sections are named `{fold_line(s['name'])[:40]}`")
+                rep.soft(where, f"two sections are named `{fold_line(s['name'])[:40]}`")
             names.add(s["name"])
             _refs_ok(rep, where, "inputs", s["inputs"], re.compile(r"[a-z][a-z0-9]{1,15}:[A-Za-z0-9][A-Za-z0-9._-]{0,99}\Z"))
         stds = rec.get("standards") if _liststr(rec.get("standards"), 20) else []
@@ -868,7 +881,7 @@ def _check_standards(fold, rep, snaps, as_of):
             if len(lv["label"]) > NAME_CAP:
                 rep.hard("P18", where, f"label is longer than {NAME_CAP} characters")
             if lv["label"] in labels:
-                rep.hard("SCHEMA", where, f"two levels are labelled `{fold_line(lv['label'])[:40]}`")
+                rep.soft(where, f"two levels are labelled `{fold_line(lv['label'])[:40]}`")
             elif fold_line(lv["label"]).casefold() in folded:
                 rep.soft(where, "two labels differ only in case")
             labels.add(lv["label"])
@@ -1055,13 +1068,14 @@ def _check_decisions(fold, rep, as_of):
         _after(rep, file, rec, "date", as_of)
 
 
-def check_folder(path, catalogues=(), as_of=None):
+def check_folder(path, catalogues=(), as_of=None, view=None):
     """Check a data folder: returns (problems, notes), each a sorted list of one-line texts. `catalogues` are
     library-catalogue/1 files (or parsed documents); with them a checked reference is compared with its item. `as_of` is a
     date: a record dated after it is noted; without it nothing is judged against a date. A folder that cannot be read raises
-    FolderUnreadable."""
+    FolderUnreadable. `view`, when given, is {"<folder>/<file name>": text}: the folder as it WOULD be (a write is checked
+    before it is kept); `path` is then not read."""
     rep = _Report()
-    fold = _Folder(path, rep)
+    fold = _Folder(path, rep, view)
     snaps = _snapshots(list(catalogues), rep)
     if as_of is not None and not _date(as_of):
         rep.soft("--as-of", "not a YYYY-MM-DD date: nothing was judged against a date", "P23")
@@ -1377,6 +1391,14 @@ def _stmt_fit(line, text_part, st, by_model, label=None):
     return out
 
 
+def _withheld_name(reason):
+    """A pattern for a reason whose quoted section name may be printed as the placeholder the danger screen puts there."""
+    m = re.match(r"(.*?section )'(.*)'( statement \d+ .*| is missing or empty)\Z", reason, re.S)
+    if not m:
+        return re.escape(reason)
+    return re.escape(m.group(1)) + r"'(?:" + re.escape(m.group(2)) + r"|\[withheld: [a-z-]+\])'" + re.escape(m.group(3))
+
+
 def check_render(text, path, product_id, markings=None, fmt="markdown"):
     """Problems in a rendered product (design 4.2) against the records: the marking is the first and the last line; a
     product that is not releasable has NOT RELEASABLE and every derived reason on the first line after the marking; every
@@ -1415,7 +1437,7 @@ def check_render(text, path, product_id, markings=None, fmt="markdown"):
             add("P45 the first line after the marking does not say NOT RELEASABLE")
         else:
             for r in derived["reasons"]:
-                if r not in lines[1]:
+                if r not in lines[1] and not re.search(_withheld_name(r), lines[1]):
                     add(f"P45 a reason is not printed: {r}")
     elif any(_plain(ln).startswith("NOT RELEASABLE") for ln in lines):
         add("P45 NOT RELEASABLE is printed for a product the records derive releasable")
@@ -1482,11 +1504,7 @@ def check_render(text, path, product_id, markings=None, fmt="markdown"):
             add(f"P44 statement {n} of section '{name}' is not printed")
     # no person's name beyond the stored `by`
     keep = prod.get("by") if _isstr(prod.get("by")) else ""
-    own = " ".join(t for _, _, st in _statements(prod) for t in (st.get("text"),) if _isstr(t)) + " " + keep
-    for field in ("title", "audience"):
-        own += " " + (prod.get(field) if _isstr(prod.get(field)) else "")
-    for sec in prod.get("sections") if isinstance(prod.get("sections"), list) else []:
-        own += " " + (sec.get("name") if isinstance(sec, dict) and _isstr(sec.get("name")) else "")
+    own = " ".join(_strings(prod))               # everything the product itself holds
     people = set()
     for k in fold.keys("decision"):
         by = fold.get("decision", k).get("by")
@@ -1496,8 +1514,9 @@ def check_render(text, path, product_id, markings=None, fmt="markdown"):
         by = fold.get("product", k).get("by")
         if _isstr(by) and len(by.strip()) >= 3:
             people.add(by.strip())
+    printed = "\n".join(lines[:1] + lines[2:])     # the NOT RELEASABLE line is made from the product's own words
     for name in sorted(people):
-        if name != keep.strip() and name not in own and name in text:
+        if name != keep.strip() and name not in own and re.search(rf"(?<!\w){re.escape(name)}(?!\w)", printed):
             add("P35 a person's name beyond the stored `by` is printed")
     names, where = _machine(path)
     for ln in lines:

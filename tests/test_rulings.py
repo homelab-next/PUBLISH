@@ -104,8 +104,10 @@ class Rulings(unittest.TestCase):
         with mock.patch.object(checkhook, "check_before_write", already):
             self.assertEqual(f.run("add", f.file(product(title="Three")), "--date", "2026-01-08")[0], 0)
 
-    def test_the_hook_does_nothing_until_the_checker_is_wired_in_and_a_dry_run_calls_it_not_at_all(self):
-        self.assertEqual(checkhook.check_before_write({"products/PRD-0001.json": "{}"}), [])
+    def test_the_hook_is_the_checker_and_a_dry_run_calls_it_not_at_all(self):
+        self.assertEqual(checkhook.check_before_write({}), [])
+        said = checkhook.check_before_write({"products/PRD-0001.json": "{}"})
+        self.assertTrue(said and all(line.split(" ", 1)[0] in ("SCHEMA", "FILE", "P03", "P08") for line in said), said)
         work = tmp(self)
         path = write(work, "p.json", product())
         with mock.patch.object(checkhook, "check_before_write", side_effect=AssertionError("called")):

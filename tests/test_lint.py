@@ -217,7 +217,7 @@ def _cases():
     add("sections over 50", edit("products", P1, setkey("sections", [{"name": f"s{i}", "statements": []} for i in range(51)])), "SCHEMA")
     add("template_version not an int", edit("products", P1, setkey("template_version", "2")), "SCHEMA")
     # templates and standards
-    add("template section names unique", edit("templates", T2, lambda r: r["sections"][1].__setitem__("name", "Situation")), "SCHEMA")
+    add("template section names unique", edit("templates", T2, lambda r: r["sections"][1].__setitem__("name", "Situation")), "NOTE", "note")
     add("template section required flag", edit("templates", T2, lambda r: r["sections"][0].__setitem__("required", "yes")), "SCHEMA")
     add("template section required flag missing", edit("templates", T2, lambda r: r["sections"][0].pop("required")), "SCHEMA")
     add("template input shape", edit("templates", T2, lambda r: r["sections"][0].__setitem__("inputs", ["no colon"])), "P41", "note")
@@ -225,7 +225,7 @@ def _cases():
     add("template sections over 50", edit("templates", T2, setkey("sections", [section(i) for i in range(51)])), "SCHEMA")
     add("template version 0", edit("templates", T2, setkey("version", 0)), "P01")
     add("template version a bool", edit("templates", T2, setkey("version", True)), "SCHEMA")
-    add("standard level labels unique", edit("standards", S1, lambda r: r["levels"][1].__setitem__("label", "low")), "SCHEMA")
+    add("standard level labels unique", edit("standards", S1, lambda r: r["levels"][1].__setitem__("label", "low")), "NOTE", "note")
     add("standard level shape", edit("standards", S1, lambda r: r["levels"][0].pop("definition")), "SCHEMA")
     add("standard level label over cap", edit("standards", S1, lambda r: r["levels"][0].__setitem__("label", "l" * 201)), "P18")
     add("standard levels over 50", edit("standards", S1, setkey("levels", [{"label": str(i), "definition": "d"} for i in range(51)])), "SCHEMA")

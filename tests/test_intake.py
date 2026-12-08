@@ -287,6 +287,7 @@ class References(unittest.TestCase):
         self.assertIn("names no item of the hunt catalogue", got["gap_notes"])
         self.assertIn("references: not checked (no catalogue for clear)", got["defaults"])
         code, found, _ = f.run("add", f.file(template(standards=["hunt:HNT-0001 and HNT-0002"])), "--catalogue", snap, "--date", "2026-01-05")
+        self.assertEqual(code, 0, found)
         self.assertIn("names 2 items of the hunt catalogue: a person must choose",
                       stored(f, "templates", "tpl.status-update@1.json")["gap_notes"])
         self.assertNotIn("a note", json.dumps(got["sections"]))                    # left out, not stored (R5)

@@ -309,7 +309,7 @@ def check(library, ident, arguments=None, snaps=None):
             "text": f"releasable: {'yes' if result.releasable else 'no'}\n" + "".join(f"reason: {r}\n" for r in reasons).rstrip("\n")}
     data["text"] = data["text"].rstrip("\n")
     extra += ["releasable is a check of form and of a stated approval, not of truth: the host keeps the release gate"]
-    notes = _notes(library, snaps.notes + list(dict.fromkeys(extra)) + item.notes + shown.notes)
+    notes = _notes(library, snaps.notes + list(dict.fromkeys(extra + result.notes)) + item.notes + shown.notes)
     return contract.answer("check", data, trust=contract.trust(item.status, None, item.line), notes=notes,
                            private=library.private), stale or snaps.problem or library.incomplete() or library.overlay.problem
 
@@ -328,7 +328,7 @@ def render_(library, ident, fmt="markdown", arguments=None, snaps=None):
     data = {"id": product.rid, "format": fmt, "releasable": "yes" if result.releasable else "no", "reasons": result.reasons,
             "state": item.state, "sha256": product.bind, "text": body}
     extra += ["nothing was written or sent: this is a printing of the product, and the host keeps the release gate"]
-    notes = _notes(library, snaps.notes + list(dict.fromkeys(extra)) + shown.notes)
+    notes = _notes(library, snaps.notes + list(dict.fromkeys(extra + result.notes)) + shown.notes)
     return contract.answer("render", data, trust=contract.trust(item.status, None, item.line), notes=notes,
                            private=library.private), stale or snaps.problem or library.incomplete() or library.overlay.problem
 

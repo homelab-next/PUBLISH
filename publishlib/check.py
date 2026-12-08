@@ -12,9 +12,9 @@ from .model import NAME_CAP
 
 
 
-def no_template(f):
+def no_template(f, notes=None):
     """The reason for a template that is not stored (ruling R6): it names the template, so a reader knows which."""
-    return f"template '{_name(str(f.get('template_id')))}@{f.get('template_version')}' is not stored, so its required sections cannot be checked"
+    return f"template '{name_of(str(f.get('template_id')), notes)}@{f.get('template_version')}' is not stored, so its required sections cannot be checked"
 
 
 class Result:
@@ -30,8 +30,12 @@ class Result:
         return not self.reasons
 
 
-def _name(value):
-    return text.shown(value, NAME_CAP)[0]
+def name_of(value, notes=None):
+    """A name as a reason may say it: one line, screened. A name the screen withheld is said in `notes` (which field)."""
+    line, _, cls = text.shown_class(value, NAME_CAP)
+    if cls is not None and notes is not None:
+        notes.append(f"withheld: a name in a reason ({cls})")
+    return line
 
 
 def key(name):
@@ -64,6 +68,10 @@ def run(f, template, words, state, supplied):
     computed state and `supplied` ({ref: the marking word the strictest of the arguments and the overlay give})."""
     out = Result()
     reasons = out.reasons
+
+    def _name(value):
+        return name_of(value, out.notes)
+
     given = f["marking"]
     marked = isinstance(given, str) and bool(given.strip())
     if marked:
@@ -79,7 +87,7 @@ def run(f, template, words, state, supplied):
             out.inputs.append((ref, None))
     out.floor = markings.strictest(seen)
     if template is None:
-        reasons.append(no_template(f))
+        reasons.append(no_template(f, out.notes))
     else:
         for required in (s for s in template["sections"] if s["required"]):
             wanted = key(required["name"])
