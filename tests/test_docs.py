@@ -55,8 +55,14 @@ class Readme(unittest.TestCase):
         for tool in mcp.TOOL_LIST:
             self.assertIn(tool["name"], text)
 
-    def test_the_design_points_file_exists_and_the_docs_exist(self):
-        self.assertIn("Design points settled while building", (REPO / "docs" / "notes.md").read_text(encoding="utf-8"))
+    def test_the_design_points_are_one_table_in_the_design_and_the_docs_exist(self):
+        self.assertIn("Who was wrong", (REPO / "docs" / "notes.md").read_text(encoding="utf-8"))
+        design = (REPO / "docs" / "design.md").read_text(encoding="utf-8")
+        self.assertIn("## Reconciliation", design)
+        self.assertEqual(len(re.findall(r"^\| \d+ \| ", design[design.index("## Reconciliation"):], re.M)) >= 40, True)
+        decisions = (REPO / "docs" / "decisions.md").read_text(encoding="utf-8")
+        for n in range(1, 17):
+            self.assertIn(f"- C{n}. ", decisions)
         for name in ("testing.md", "context.md", "contract.md", "design.md", "decisions.md"):
             self.assertTrue((REPO / "docs" / name).is_file(), name)
 

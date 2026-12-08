@@ -1,6 +1,6 @@
 PUBLISH: Products, Updates, Briefs, Longforms, Insights, Stories, Highlights — design of the first slices
 
-Date: 2026-12-07. Status: design for stages A and B; usable for exercises only, not reviewed by a person.
+Date: 2026-12-07, reconciled 2026-12-08 (section "Reconciliation", rulings C1 to C16 in `docs/decisions.md`). Status: design for stages A and B; usable for exercises only, not reviewed by a person.
 Package `publishlib`, command `publish`, token `publish`. Python 3.11+, standard library only. Apache-2.0.
 
 Sources: the family's shared contract, the decisions in `docs/decisions.md` and the outline. This design overrides the
@@ -76,23 +76,21 @@ A product template record, stored as JSON. Fields:
 | `defaults` | list of strings | every default applied, each with exact wording |
 | `gap_notes` | list of strings | notes about missing or stale evidence |
 | `created` | string | `YYYY-MM-DD`, supplied by the caller |
-| `content_hash` | string | SHA-256 of the canonical JSON of the template's content fields (1.1.1) |
+| `reference_checks` | list of tables | one row `{ref, checked, catalogue, item_sha256, reason}` for each reference the record holds (2.6); an empty list when it holds none |
+| `content_hash` | string | SHA-256 of the canonical JSON of every key this schema defines EXCEPT `content_hash` (1.1.1) |
 
 A template record holds NO `state` field and NO `trust_status` field. Both are computed on every read (section 5).
 
 #### 1.1.1 The two hashes (one definition each)
 
-`content_hash` is over what a person gave: the content fields, as stored, and no other key. The canonical JSON is
-keys sorted, separators `,` and `:`, UTF-8, no floating-point number, no NaN. The content fields are:
+Family ruling 1 is the one definition. `content_hash` of a template, a standard, a product or a feedback record is the SHA-256 of
+the canonical JSON (keys sorted, separators `,` and `:`, UTF-8, no floating-point number, no NaN) of EVERY key the record's
+schema defines EXCEPT `content_hash`: the keys of the field tables of 1.1 to 1.4, `defaults`, `gap_notes`, `created` and
+`reference_checks` included. (The earlier lists of "content fields" are gone: C1.)
 
-- `content_hash` of a template is the SHA-256 of the canonical JSON of these fields: `family`, `title`, `audience`, `marking`, `sections`, `standards`, `replaces`.
-- `content_hash` of a standard is the SHA-256 of the canonical JSON of these fields: `title`, `levels`, `usage`, `replaces`.
-- `content_hash` of a product is the SHA-256 of the canonical JSON of these fields: `template_id`, `template_version`, `title`, `audience`, `marking`, `sections`, `by`, `date`, `by_model`, `replaces`.
-- `content_hash` of a feedback record is the SHA-256 of the canonical JSON of these fields: `product_id`, `product_sha256`, `question_id`, `answered`, `notes`, `by`, `date`.
-
-The hash a decision binds to (1.5) is another value: the SHA-256 of the canonical JSON of every key the schema defines,
-`content_hash` included. A key the schema does not define changes neither hash and is reported as a note. The checker
-accepts these two and no other reading of either.
+The hash a decision (1.5) and a feedback record (`product_sha256`) bind to is the other value: the SHA-256 of the canonical JSON
+of every key the schema defines, `content_hash` included. A key the schema does not define changes neither hash and is
+reported as a note. The checker accepts these two and no other reading of either.
 
 ### 1.2 `publish-standard/1`
 
@@ -110,7 +108,8 @@ An analytic standard record, stored as JSON. Fields:
 | `defaults` | list of strings | every default applied, each with exact wording |
 | `gap_notes` | list of strings | notes about missing or stale evidence |
 | `created` | string | `YYYY-MM-DD`, supplied by the caller |
-| `content_hash` | string | SHA-256 of the canonical JSON of the standard's content fields (1.1.1) |
+| `reference_checks` | list of tables | as in 1.1 |
+| `content_hash` | string | SHA-256 of the canonical JSON of every key this schema defines EXCEPT `content_hash` (1.1.1) |
 
 A standard record holds NO `state` field. State is computed on every read (section 5).
 
@@ -135,7 +134,11 @@ A product record, stored as JSON. Fields:
 | `defaults` | list of strings | every default applied, each with exact wording |
 | `gap_notes` | list of strings | notes about missing or stale evidence |
 | `created` | string | `YYYY-MM-DD`, supplied by the caller |
-| `content_hash` | string | SHA-256 of the canonical JSON of the product's content fields (1.1.1) |
+| `reference_checks` | list of tables | as in 1.1 |
+| `content_hash` | string | SHA-256 of the canonical JSON of every key this schema defines EXCEPT `content_hash` (1.1.1) |
+
+A `marking`, a `date` or a `template_id` the file did not state is stored as `null` (a text where it was stated), with its gap
+note (C4).
 
 A product record holds NO `state` field and NO `trust_status` field. Both are computed on every read (section 5).
 
@@ -147,9 +150,12 @@ Each statement in a section is a table:
 |---|---|---|
 | `text` | string | the statement text, max 1000 characters, folded to a single printable line |
 | `kind` | string or null | `fact` or `judgement`; an unknown or missing `kind` is read as `judgement` with a gap note |
-| `basis` | list of strings or null | for a fact: each entry is a `<token>:<id>` reference or a hash with a locator; never a copy of case data; at most 20 entries |
+| `basis` | list of strings or null | for a fact: each entry is a `<token>:<id>` reference or 64 hexadecimal digits, `#` and a locator (the one reading of a basis, C5); never a copy of case data; at most 20 entries. An entry that is neither is no basis: it is left out of the stored record with the gap note `statement <N>: a basis entry is not a <token>:<id> reference or a hash with a locator, left out`, and the file is never refused for it |
 | `confidence` | string or null | for a judgement: a confidence word from the confidence standard; null when not given |
-| `rests_on` | list of integers or null | for a judgement: the statement numbers (1-based, within the product's sections in order) it rests on; null or empty when not given |
+| `rests_on` | list of integers or null | for a judgement: the statement numbers it rests on; null or empty when not given |
+
+**Statement numbering (C9).** Statements are numbered across the whole product, from 1, in the order of its sections and of the
+statements within each: the `<N>` of every reason, gap note and printed line.
 
 ### 1.4 `publish-feedback/1`
 
@@ -168,7 +174,9 @@ A consumer feedback record, stored as JSON. Fields:
 | `date` | string | `YYYY-MM-DD`, supplied by the caller |
 | `defaults` | list of strings | every default applied, each with exact wording |
 | `gap_notes` | list of strings | notes about missing or stale evidence |
-| `content_hash` | string | SHA-256 of the canonical JSON of the feedback's content fields (1.1.1) |
+| `created` | string | `YYYY-MM-DD`, supplied by the caller |
+| `reference_checks` | list of tables | as in 1.1 |
+| `content_hash` | string | SHA-256 of the canonical JSON of every key this schema defines EXCEPT `content_hash` (1.1.1) |
 
 ### 1.5 `publish-decision/1`
 
@@ -178,7 +186,7 @@ A decision is its OWN record, never fields on another record. Written by `publis
 |---|---|---|
 | `schema` | string | `"publish-decision/1"` |
 | `id` | string | `DEC-NNNN`, four digits, sequential within the data folder |
-| `target` | string | the record id this decision is about (a template, standard, or product id) |
+| `target` | string | the record this decision is about: `<id>@<version>` of a template or a standard (ONE version; a bare id names nothing stored, C12) or the product's `PRD-NNNN` |
 | `target_sha256` | string | SHA-256 of the canonical JSON of the target record over the keys its schema defines |
 | `decision` | string | `"approve"` or `"reject"` |
 | `by` | string | the person who decided |
@@ -208,6 +216,7 @@ command prints. Fields:
 | `generated` | string or null | `YYYY-MM-DD`: the `--as-of` date; null when none was given |
 | `as_of` | string or null | the `--as-of` date given, else null |
 | `entries` | list of tables | each `{question_id, product_id, product_sha256, answered, notes, by, date}` for ASQ; each `{product_id, product_sha256, missing, by, date}` for LEARN |
+| `more` | integer | how many entries were left out by a cut (P31); 0 when none |
 
 PUBLISH never writes into the private overlay or any library: a person or the host places the file.
 
@@ -259,7 +268,8 @@ person filled from a template and stores it as the corresponding record.
 ### 2.3 `publish draft --template ID`
 
 `publish draft --template ID --json` prints an empty product form (TOML) for that template, with every section
-named and every required field shown. It reads no data folder.
+named and every required field shown. It reads the data folder for the template it names and for nothing else; without
+`--data` it reads the shipped examples (C11).
 
 ### 2.4 Unreadable cases
 
@@ -300,6 +310,21 @@ named with its reason in the answer's `notes`, and the command exits 3. Exit 2 o
 | `notes` absent (feedback) | no note; field is empty string |
 | `by` absent (feedback) | gap note `"feedback names no role"` |
 | A required field is missing | gap note naming the field (`required field missing: <field>`); the file is kept, not refused |
+| a gap about one statement | said `statement <N>: <wording>` with the wording of the rows above (C3) |
+| `kind` is a word that is not `fact` or `judgement` | kept as written; read as `judgement`; gap note `statement kind not in the known list, read as judgement` |
+| a basis entry that is no basis | left out (1.3.1); gap note `a basis entry is not a <token>:<id> reference or a hash with a locator, left out` |
+| a statement has no `text` | gap note `statement has no text` |
+| `by_model` is not a boolean | `yes`, `true`, `1` and every other word but `false`, `no`, `0` read as true; gap note `by_model is not a boolean, read as true` |
+| `template_id` absent or not a template ID (product) | gap note `product names no template` |
+| `product_id` absent or not a PRD ID (feedback) | gap note `feedback names no product` |
+| `question_id` is not `asq:ASQ-NNNN` | kept; gap note `question is not of the form asq:ASQ-NNNN` |
+| `replaces` is not a record ID | left out; gap note `replaces is not a record id, left out` |
+| a section or a level that is not a table, or has no name or label | kept empty or left out; gap notes `section <N> is not a table, kept empty`, `section <N> has no name`, `level <N> is not a table, left out`, `level <N> has no label` |
+
+**Defaults rows** (every default is a `defaults` row in exactly these words, C3): `by_model: false (default)`,
+`version: 1 (default)`, `template_version: 1 (default)`, `created: <date> (default, the date of the add)`,
+`section <N> required: true (default)`, `product_sha256: <hash> (default, the product as stored)` (feedback that names no hash),
+`references: not checked (no catalogue for <token>)` and `references: not checked (an entry is not of the form <token>:<id>)`.
 
 ### 2.6 The reference check against a catalogue snapshot
 
@@ -320,6 +345,12 @@ exactly (same case) is a match. The rule:
 | no match | `false` | gap note `"names no item of the <token> catalogue"` |
 | more than one match | `false` | gap note `"names <N> items of the <token> catalogue: a person must choose"` |
 | no snapshot for `<token>` | `false` | `defaults` row `"references: not checked (no catalogue for <token>)"` |
+
+The result is stored on the record as `reference_checks`, ONE row for each reference the record holds (a basis reference of a
+fact, a standard a template applies, a feedback record's question), in the family's shape (C2): `{ref, checked, catalogue,
+item_sha256, reason}`. A checked row (`checked: true`) holds `catalogue` (`{library, version, content_sha256}` of the snapshot
+used) and the item's `item_sha256`; an unchecked row holds `catalogue: null`, `item_sha256: null` and a `reason` in words. The
+column "references_checked" above is the row's `checked`; a record may hold several references, so it is not a single field.
 
 **Staleness.** A checked record is stale when a snapshot supplied on a later read holds that item with a different
 `sha256`, or no longer holds it (note `"stale: the item is no longer in the <token> catalogue"`). With no snapshot
@@ -366,15 +397,26 @@ and never stored. The answer gives `releasable: yes` or `releasable: no` with ev
 | Any statement is `suggested` | `"statement in section '<name>' statement <N> is suggested (model-drafted, not taken by a person)"` |
 | The product is not `approved-stated` | `"product is not approved-stated"` |
 | A basis reference of a fact has no input marking supplied | `"input <ref> has no marking supplied"` |
+| A judgement rests on itself (C6) | `"judgement in section '<name>' statement <N> rests on itself"` |
+| A judgement rests on a statement number that does not exist (C6) | `"judgement in section '<name>' statement <N> rests on statement <M>, which does not exist"` |
+| The template the product names is not stored (C6) | `"template '<id>@<version>' is not stored, so its required sections cannot be checked"` |
 
 A superseded template version is a note, not a reason.
+
+**The order (C6).** Reasons come in one order, and a reason is said once: the template that is not stored; each required section
+of the template, in its order; each statement in its order (its kind, then its basis, or its confidence word and what it rests on,
+then `suggested`); the marking is missing; the marking is weaker than the strictest input marking; each input with no marking
+supplied, sorted; and last that the product is not `approved-stated`. A name a reason quotes that the danger screen withholds is
+shown as `[withheld: <class>]` and the answer says so in its notes (C14).
 
 ### 3.3 The marking order and the strictest-input rule
 
 The marking order, weakest to strongest: `TLP:CLEAR` < `TLP:GREEN` < `TLP:AMBER` < `TLP:AMBER+STRICT` < `TLP:RED`.
 An unknown marking is read as `TLP:RED`. Input markings come from `--marking <token>:<id>=WORD` arguments or the
 overlay. The product's marking must be at least as strong as the strictest marking among its inputs. An input is every
-`<token>:<id>` reference in a `basis` list. An input with no marking supplied is not read as weak: it gives the reason
+`<token>:<id>` reference in a `basis` list. A marking word is matched EXACTLY (after its white space at the ends is stripped): `tlp:green` or `TLP:WHITE` is no marking of the
+list and is read as `TLP:RED` (C10). Two words for one input (two `--marking` arguments, or one and the overlay's) are joined by the
+STRICTER; a word that is blank is no marking supplied. An input with no marking supplied is not read as weak: it gives the reason
 `"input <ref> has no marking supplied"` and the product is not releasable until a person supplies it (ruling of the review).
 
 ### 3.4 The computed state (checked in this order; the first that holds gives the state)
@@ -396,8 +438,9 @@ A **fact** is a statement with `kind: "fact"` and a non-empty `basis` list. Each
 reference or a hash with a locator; it never holds a copy of case data.
 
 A **judgement** is a statement with `kind: "judgement"` (or `kind` missing, read as judgement with a gap). It
-carries a `confidence` word from the confidence standard and a `rests_on` list of statement numbers (1-based,
-within the product's sections in order). A judgement with no confidence word or no `rests_on` is not releasable.
+carries a `confidence` word from the confidence standard and a `rests_on` list of statement numbers (1-based, C9).
+**The confidence standard (C8)** is the one standard `std.analytic-confidence`: its highest stored version gives the words
+(the labels of its levels, compared in one case and spacing); where none is stored the words are `low`, `moderate`, `high`. A judgement with no confidence word or no `rests_on` is not releasable.
 
 ### 3.6 The `suggested` label
 
@@ -412,26 +455,30 @@ Renders the product for a person to read. Nothing is written or sent.
 
 ### 4.2 What is printed, in what order
 
-For each format:
+For each format (C7):
 
-1. The marking line (e.g. `TLP:AMBER`).
-2. If the product is not releasable: a first line `NOT RELEASABLE: <reasons>` with every reason from the check.
-3. The product title.
-4. The audience role.
-5. For each section in order:
-   - The section name as a heading.
-   - Each statement in order:
-     - Facts: the text, then `[basis: <basis-entries>]`.
-     - Judgements: the text, then `[confidence: <word>]`, then `[rests on: <numbers>]`.
-     - Suggested text: prefixed with `[SUGGESTED]`.
-6. The marking line again at the end.
+1. The marking line (e.g. `TLP:AMBER`): line 1, and the last line, always. A missing or an unknown marking is printed as
+   `TLP:RED` (the cautious reading; a missing one is also a reason).
+2. If the product is not releasable: the first line AFTER the marking is `NOT RELEASABLE: <reasons>` with every reason from the
+   check.
+3. The product title, then the audience role (`Audience: <role>`).
+4. For each section in order, after a blank line, the section name as a heading (`## <name>` in markdown, `== <name> ==` in text),
+   and each statement in order, EVERY statement (one with no text too, so that the numbers stay as stored):
+   - the statement line: `<N>. **FACT** [SUGGESTED] <text>` in markdown, `[<N>] FACT: [SUGGESTED] <text>` in text (`JUDGEMENT`
+     for a judgement, `JUDGEMENT (kind not stated)` where the kind is missing or not known; `[SUGGESTED] ` only when the product is
+     model-drafted);
+   - then, on the next line indented by white space, its marks: a fact `[basis: <entry>; <entry>]` (`[basis: none]` when it has
+     none), a judgement `[confidence: <word>] [rests on: <N>, <N>]` (`[confidence: none]`, `[rests on: nothing]` when it has
+     none); in markdown the square brackets and every mark of the markdown are escaped with a backslash.
+   A hash with a locator is printed with its 64 hexadecimal digits kept and its locator screened.
+5. A blank line, then the marking line again as the last line.
 
-Hostile text is screened per section 9 before rendering.
+Hostile text is screened per section 9 before rendering. The checker reads exactly this form (C15).
 
-### 4.3 The NOT RELEASABLE first line
+### 4.3 The NOT RELEASABLE line
 
-When the check says `releasable: no`, the rendered output begins with `NOT RELEASABLE: ` followed by every reason
-joined with `; `. The rest of the product is still rendered below it.
+When the check says `releasable: no`, the first line after the marking line begins with `NOT RELEASABLE: ` followed by every
+reason joined with `; `. The rest of the product is still rendered below it. A releasable product has no such line.
 
 ## 5. Feedback and its export
 
@@ -521,8 +568,12 @@ can state is `drafted`.
 | `approve` | `ID --by N --date D [--json]` | `library-answer/1` | done | — | refused (duplicate ID) | unknown ID |
 | `reject` | `ID --by N --date D --reason R [--json]` | `library-answer/1` | done | — | refused (duplicate ID) | unknown ID |
 | `check` | `ID [--marking REF=WORD]... [--json]` | `library-answer/1` | done | — | refused | unknown ID |
+| `lint` | `[--data DIR] [--catalogue FILE]... [--as-of D] [--json]` | `library-answer/1` | clean | only notes | a problem | folder unreadable |
 | `render` | `ID [--format F] [--json]` | `library-answer/1` | done | — | refused | unknown ID |
 | `export` | `--for TOKEN [--as-of D] [--json]` | `library-answer/1` | done | — | refused | — |
+
+The word `check` is the PRODUCT check (whether one product is releasable); the independent checker over the whole data folder is
+`lint` (C16). Both are read-only.
 
 ### Exit codes
 
@@ -695,11 +746,11 @@ P40. A product's marking is at least as strong as the strictest marking among it
 P41. A fact statement has a non-empty `basis` list.
 P42. A judgement statement has a `confidence` word and a non-empty `rests_on` list.
 P43. A product with `by_model: true` has every statement labelled `suggested`.
-P44. `publish render` prints the marking first and last.
-P45. A non-releasable product rendered begins with `NOT RELEASABLE:` and every reason.
+P44. `publish render` prints the marking as line 1 and as the last line, always (C7).
+P45. A non-releasable product rendered has `NOT RELEASABLE:` and every reason on the first line AFTER the marking (C7).
 P46. `publish export` never writes into the private overlay or any library; it only prints.
 P47. `publish template KIND` reads no data folder.
-P48. `publish draft --template ID` reads no data folder.
+P48. `publish draft --template ID` reads the data folder for the template it names and for nothing else (C11).
 P49. A superseded template version is a note, not a reason for non-releasability.
 P50. An unknown marking is read as `TLP:RED`.
 
@@ -708,10 +759,13 @@ P50. An unknown marking is read as `TLP:RED`.
 ### Independent checker
 
 An independent checker is written by a different author than the builder. It reads the design and the invariants
-(P01–P50) and checks that the implementation satisfies each one. The checker imports neither the package nor the
-builder's test code. It is `publishlib/lint.py`; the library calls it (`publish check`, and before every write: a
-write that would ADD a hard problem to the folder is refused with exit 1, the checker's reasons in the answer,
-nothing written).
+(P01-P50) and checks that the implementation satisfies each one. It imports neither the package nor the builder's test code
+(`publishlib/lint.py`: standard library imports only, no import of the package, its own source held to that by an AST test). The
+library calls it: before every write is kept (`publishlib/checkhook.py`: a write that would ADD a hard problem to the folder is
+refused with exit 1, the checker's reasons in the answer, nothing written), and by `publish lint`. The tests give it every
+`--json` answer (`tests/support.py` `checked`, `publishlib/verify.py`): the envelope and the states shown (`check_answer`), a
+`check` answer against `derive_check` (releasable and the full list of reasons), every render (`check_render`), every feedback set
+(`check_feedback_set`), the shown states against `derive_states`.
 
 ### Leaf-mutation
 
@@ -719,30 +773,31 @@ For every scenario, a mutation is a single change to the input (a dropped field,
 an unknown word, a duplicate ID). Each mutation must produce a specific, expected outcome (refused, degraded with
 a note, cut). The mutation names the invariant it tests.
 
-### Independent oracle and fuzz
+### The checker is the oracle of the fuzz
 
-`tests/oracle.py` is a third statement of the state and trust properties, written by reachability over the records
-alone, importing neither the package nor the checker. `tests/fuzz.py` generates input from a seed: valid records,
-records with missing or wrong-type fields, hostile strings, unknown words, duplicate IDs. For each: the reader
-never raises; the exit is 0, 1, 2 or 3; the oracle agrees. `PUBLISH_FUZZ=N` sets the count (default 300).
+`tests/test_fuzz.py` generates input from a seed: valid records, records with missing or wrong-type fields, hostile strings,
+unknown words, duplicate IDs. For each: the reader never raises; the exit is 0, 1, 2 or 3; every answer goes through the checker;
+every `check` answer equals `lint.derive_check`, every render passes `lint.check_render`. `PUBLISH_FUZZ=N` sets the count
+(default 60), `PUBLISH_FUZZ_START=K` the first seed; 1,500 are run in chunks.
 
 ### Scenarios with deliberate breaks
 
-`data/scenarios/<name>/` holds invented scenarios. Each has input files and an `expect.toml` stating what should
-happen. Scenarios include: `incident-report` (a CLEAR after-action fills a longform template),
-`hunt-report` (a HUNT outcome fills a longform template), `status-update` (a HARDEN outcome fills an update),
-`hostile-text` (planted instructions, command shapes, control characters), `empty-intake` (no files),
-`duplicate-intake` (same content twice), `stale-decision` (decision hash does not match), `missing-reason` (reject
-refused without reason), `over-cap` (more files than the cap), `unknown-marking` (marking not in the known list),
-`duplicate-id` (two files with one ID), `model-content` (a model drafts content, never approved without a person),
-`weak-marking` (product marking weaker than input marking), `missing-basis` (fact with no basis),
-`no-confidence` (judgement with no confidence word), `superseded-template` (template replaced by a new version).
+`data/scenarios/<name>/` holds invented scenarios. Each has input files and an `scenario.toml` stating what should
+happen. Scenarios include: `incident-report` (a CLEAR after-action fills a longform template), `hostile-text` (planted
+instructions, command shapes, control characters), `empty-intake` (no files), `duplicate-intake` (same content twice),
+`stale-decision` (decision hash does not match), `unknown-marking`, `model-content` (a model drafts content, never approved
+without a person), `weak-marking`, `missing-basis`, `superseded-template` and `feedback-export`.
 
-Each scenario, once its steps have run, is judged by the checker (no hard problem, every answer through
-`check_answer`, every export through `check_export`) and then broken on a copy at least eight ways (a decision
-naming a missing record, a decision of the wrong kind of target, a stored `state`, a replaces cycle, a hash that
-does not recompute, a product with a weaker marking than its inputs, a fact with no basis, a judgement with no
-confidence): the checker must refuse every break.
+Each scenario, once its library steps have run, is judged by the checker (no hard problem, every answer through the checker) and
+then broken by `publishlib/breaks.py` on a copy at least ten ways, and each break must be refused: of the STORED folder (a hash
+that does not recompute, a stored `state`, `releasable` or `reasons`, a decision naming a missing record or a bare id, a decision
+about a feedback record, a replaces cycle, a basis of free text copied in, a float, a control character, a wrong schema ...), of a
+`check` ANSWER (`releasable: yes` with a reason pending; one reason removed for each reason in turn; a weaker marking accepted; an
+input without a marking ignored; a suggested statement not flagged; an unapproved product passed ...) and of a RENDER (the marking
+line removed from the top or the bottom; NOT RELEASABLE removed or put before the marking; a reason removed; a judgement without
+its confidence or as a fact; a suggested label removed; a statement added or left out; text the screen withheld printed). A product
+changed after its approval is not a refusal but a stale-decision note, and it is not releasable. The checker sees the obvious
+danger texts only (it does not hold the library's screen), so a text it cannot tell should have been withheld passes.
 
 ### Bounds
 
@@ -823,6 +878,59 @@ and they override it where it says otherwise.
 12. **The shipped examples are made by running the library** and compared byte for byte in a test; the scenarios' deliberate
     breaks are refused by the independent checker, which is the oracle of the fuzz.
 13. **Sample addresses are in the documentation ranges only,** in tests as much as in data.
+
+## Reconciliation
+
+Where the library, the independent checker, the shipped examples and these texts disagreed, `docs/decisions.md` ("Rulings of the
+reconciliation", C1 to C16) and "Family rulings that hold here" decide; where they were silent this design was amended. The
+builder's points and the checker's, folded into one table (the ruling in the last column says who was wrong):
+
+| # | Point | What holds | Ruling |
+|---|---|---|---|
+| 1 | Hash rule | every defined key but `content_hash`; a decision binds with it (1.1.1) | C1 |
+| 2 | Keys the tables lacked | `created` on feedback; `defaults`, `gap_notes`, `reference_checks` on every kind; computed keys never stored | C1 |
+| 3 | `reference_checks` | one row `{ref, checked, catalogue, item_sha256, reason}` for each reference (2.6) | C2 |
+| 4 | Gap and defaults wordings | the lists of 2.5; a statement's gap is said `statement <N>: ...` | C3 |
+| 5 | Absent marking, date, reference | stored as `null` with a gap note | C4 |
+| 6 | A basis | `<token>:<id>` or 64 hex digits, `#`, a locator; else no basis, left out, never refused | C5 |
+| 7 | Reasons: order, wording, once | 3.2 | C6 |
+| 8 | Render order and form | marking first and last; NOT RELEASABLE after the marking; one printed form (4.2) | C7, C15 |
+| 9 | Confidence words | the highest stored `std.analytic-confidence`, else low, moderate, high | C8 |
+| 10 | Statement numbers | across the product, from 1, in section order | C9 |
+| 11 | Markings | exact; unknown is `TLP:RED`; the stricter of two; blank is none supplied | C10 |
+| 12 | `draft` | reads the data folder for the named template | C11 |
+| 13 | Decision and `replaces` names | a decision names `<id>@<version>`; `replaces` a version or a bare id | C12 |
+| 14 | Odd shapes | duplicate section names or labels, a standard or question not of the form: notes, not refusals | C13 |
+| 15 | Names the screen withheld | the placeholder in a reason, said in the notes | C14 |
+| 16 | The checker as a command | `publish lint`; every write checked (`checkhook`) | C16 |
+| 17 | Add takes no KIND | the kind of a file is its `schema`, else its ID's prefix, else its keys; `--date` is required | builder |
+| 18 | Numbers are the library's | an `id` written in a file is ignored for a product or feedback; a template or standard keeps `tpl.<slug>` or `std.<slug>`, else made from its title | builder |
+| 19 | Unreadable cases | a fourth case: a file no kind can be made of is left out with a reason (exit 3) | builder |
+| 20 | `version` | absent or not 1 to 999999 is 1 (defaults row) | builder |
+| 21 | Decisions | a feedback record or a superseded record cannot be decided; approving the winning decision again writes nothing; a decision file given to `add` is stored only when it names a stored record, its exact hash, a word, who, a date and (reject) a reason | builder |
+| 22 | The winning decision | the later date, then the higher DEC number (3.4 and family ruling 11) | both |
+| 23 | Superseded | a higher version, or a record named in a `replaces`; a cycle is refused at `add`; a `replaces` naming nothing stored is a gap | both |
+| 24 | `review-due`, `lapsed` | not built: PUBLISH's records hold no `review_date` or `valid_until`; `--as-of` is taken by `export` and `lint`, and without it nothing is judged against a date | both |
+| 25 | Export | for ASQ every feedback record; for LEARN those not answered `yes`; a record whose `product_sha256` is not the product's hash now is stale (exit 3); entries may carry withheld text as the placeholder | both |
+| 26 | `gaps` | stored gap notes, what a record names that is not stored, a stale reference; a list of gaps alone is exit 0 | builder |
+| 27 | Reference checks | for the `<token>:<id>` entries of facts' bases, a template's standards and a feedback record's question; section `inputs` are `<token>:<kind>` words and are not checked | builder |
+| 28 | Duplicate IDs | both files left out and named; every write exits 1 until a person removes one | builder |
+| 29 | Catalogue `sha256` | of an item its binding hash; of a decision the hash of its fields and standing | builder |
+| 30 | The overlay (`--context`) | `publish/roles.toml`, `markings.toml`, `templates/`, `catalogues/`; any answer that used it is `private: true`; it never makes a product releasable | builder |
+| 31 | `check` and `render` of a product that is not releasable | exit 0 (an answer); exit 3 when a snapshot shows a basis stale or the folder is damaged | builder |
+| 32 | `list` | takes `--state` and `--status` as an alias | builder |
+| 33 | MCP `check` and `render` | take an optional `markings` list (`<token>:<id>=WORD`, at most 200) | builder |
+| 34 | Caps | statement numbers are those of the stored product after the caps; a cut is counted in the answer | builder |
+| 35 | Section names | matched in one case and spacing | builder |
+| 36 | The danger screen's pinned vocabulary | the library's own words are never withheld; anything from a record is screened | builder |
+| 37 | Missing and mistyped keys | a missing key is a note (the record carries its gap note) except `schema`, `id`, `version`, `content_hash` and a decision's binding keys; a key of the wrong type is hard | checker |
+| 38 | Vocabulary words | family, marking, kind, `answered` and decision words not in the list are notes; an unknown decision word counts for nothing | checker |
+| 39 | `kind` missing | read as a judgement with the kind reason AND a judgement's rules | checker |
+| 40 | Required sections | required unless the flag is exactly `false`; empty when no statement of that name has text | checker |
+| 41 | `by_model` | anything but `false` or absent is read as suggested (cautious) | both |
+| 42 | Superseded template | a note, never a reason | both |
+| 43 | `as_of` | only dates records: one dated after it is a note | checker |
+| 44 | The error-code list | not checked by the checker; it belongs to the family contract | checker |
 
 ## Questions for the owner
 
