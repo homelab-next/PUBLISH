@@ -210,7 +210,7 @@ class Each(Scene):
         self.assertEqual(lint.derive_check(path, "PRD-0001", L.MARKINGS)["reasons"], [])  # same day: the higher number
 
     def test_the_template_it_names_is_not_stored(self):
-        self.assertEqual(self.reasons(tpl_version=9), ["template 'tpl.status-update@9' is not stored"])
+        self.assertEqual(self.reasons(tpl_version=9), ["template 'tpl.status-update@9' is not stored, so its required sections cannot be checked"])
 
     def test_a_superseded_template_version_is_a_note_not_a_reason(self):
         v2 = L.template("status-update", 2, "update", [L.section("Situation")], replaces="tpl.status-update@1")
@@ -310,7 +310,7 @@ class Together(Scene):
 
     def test_a_missing_template_with_a_missing_marking(self):
         got = self.check(tpl_version=3, marking="", decision=None)
-        self.assertEqual(got["reasons"], ["template 'tpl.status-update@3' is not stored", "marking is missing",
+        self.assertEqual(got["reasons"], ["template 'tpl.status-update@3' is not stored, so its required sections cannot be checked", "marking is missing",
                                           L.NOT_APPROVED])
 
 

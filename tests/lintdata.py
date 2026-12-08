@@ -3,23 +3,23 @@ JSON, the hashes and the record shapes are stated again here, so it and the chec
 
 `records()` returns {"templates": {key: record}, "standards": ..., "products": ..., "feedback": ..., "decisions": ...}
 (a template or standard is keyed `<id>@<version>`); `write(folder, records)` stores them where the design says;
-`tmp(testcase)` is the ONLY way a test makes a temporary folder: it registers its removal by exact path.
+`tmp(testcase)` is the suite's one helper (tests/support.py `tmp`), which removes the folder by its exact path.
 All content is invented and generic; people are roles."""
 import copy
 import hashlib
 import json
 import os
-import shutil
-import tempfile
+
+from .support import tmp as _tmp
 
 TEMPLATE_KEYS = ("schema", "id", "version", "family", "title", "audience", "marking", "sections", "standards", "replaces",
                  "defaults", "gap_notes", "created", "content_hash", "reference_checks")
 STANDARD_KEYS = ("schema", "id", "version", "title", "levels", "usage", "replaces", "defaults", "gap_notes", "created",
-                 "content_hash")
+                 "content_hash", "reference_checks")
 PRODUCT_KEYS = ("schema", "id", "template_id", "template_version", "title", "audience", "marking", "sections", "by", "date",
                 "by_model", "replaces", "defaults", "gap_notes", "created", "content_hash", "reference_checks")
 FEEDBACK_KEYS = ("schema", "id", "product_id", "product_sha256", "question_id", "answered", "notes", "by", "date",
-                 "defaults", "gap_notes", "content_hash", "reference_checks")
+                 "defaults", "gap_notes", "created", "content_hash", "reference_checks")
 DECISION_KEYS = ("schema", "id", "target", "target_sha256", "decision", "by", "date", "reason")
 KEYS = {"templates": TEMPLATE_KEYS, "standards": STANDARD_KEYS, "products": PRODUCT_KEYS, "feedback": FEEDBACK_KEYS,
         "decisions": DECISION_KEYS}
@@ -51,13 +51,10 @@ def rehash(sub, rec):
     return rec
 
 
-# ---- temporary folders: one helper, removed by exact path ------------------------------------------------------------
+# ---- temporary folders: the suite's one helper (tests/support.py), removed by exact path ---------------------------------
 
 def tmp(testcase):
-    base = "/dev/shm" if os.path.isdir("/dev/shm") and os.access("/dev/shm", os.W_OK) else None
-    path = tempfile.mkdtemp(prefix="publish-lint-", dir=base)
-    testcase.addCleanup(shutil.rmtree, path, True)
-    return path
+    return str(_tmp(testcase))
 
 
 # ---- builders --------------------------------------------------------------------------------------------------------
@@ -68,7 +65,7 @@ def section(name, required=True, description="", inputs=()):
 
 
 def template(slug, version, family, sections, *, title=None, audience="Operations lead (role)", marking="TLP:GREEN",
-             standards=("publish:std.confidence",), replaces=None, created="2026-11-01"):
+             standards=("publish:std.analytic-confidence",), replaces=None, created="2026-11-01"):
     rec = {"schema": "publish-template/1", "id": f"tpl.{slug}", "version": version, "family": family,
            "title": title or f"Template {slug}", "audience": audience, "marking": marking, "sections": sections,
            "standards": list(standards), "replaces": replaces, "defaults": [], "gap_notes": [], "created": created}
@@ -108,7 +105,8 @@ def product(n, tpl, sections, *, marking="TLP:AMBER", by_model=False, replaces=N
 def feedback(n, prod, answered, notes, *, question=1, by="role: reader", date="2026-12-01", gaps=()):
     rec = {"schema": "publish-feedback/1", "id": f"FBK-{n:04d}", "product_id": prod["id"],
            "product_sha256": full_hash("products", prod), "question_id": f"asq:ASQ-{question:04d}",
-           "answered": answered, "notes": notes, "by": by, "date": date, "defaults": [], "gap_notes": list(gaps)}
+           "answered": answered, "notes": notes, "by": by, "date": date, "defaults": [], "gap_notes": list(gaps),
+           "created": date}
     return rehash("feedback", rec)
 
 
@@ -138,12 +136,20 @@ GAP_NO_RESTS = "judgement rests on nothing"
 GAP_NO_KIND = "statement kind not stated, read as judgement"
 GAP_NO_MARKING = "marking not stated"
 INPUT_REF = "clear:CLR-0001"
+
+
+def row(ref, sha=None, library="clear"):
+    """A reference_checks row (ruling R2): checked against a snapshot of `library` when `sha` is given, else unchecked."""
+    if sha is None:
+        return {"ref": ref, "checked": False, "catalogue": None, "item_sha256": None, "reason": f"no catalogue for {library}"}
+    return {"ref": ref, "checked": True, "item_sha256": sha, "reason": None,
+            "catalogue": {"library": library, "version": "0.1.0", "content_sha256": "c" * 64}}
 HASHLOC = "a" * 64 + "#row-3"
 
 
 def records():
     recs = {k: {} for k in KEYS}
-    for slug, levels in (("confidence", CONF),
+    for slug, levels in (("analytic-confidence", CONF),
                          ("source-reliability", [("reliable", "Has been right before."), ("unproven", "No record yet."),
                                                  ("doubtful", "Has been wrong before.")]),
                          ("information-credibility", [("confirmed", "Seen by two independent routes."),
@@ -212,14 +218,14 @@ def records():
     put(recs, "products", product(
         11, upd2, [("Situation", [fact("A line with a reference row.", [INPUT_REF])])], title="Reference row",
         defaults=[BY_MODEL_DEFAULT, "references: not checked (no catalogue for clear)"],
-        checks=[{"ref": INPUT_REF, "checked": False, "item_sha256": None}]))
+        checks=[row(INPUT_REF)]))
 
     put(recs, "feedback", feedback(1, p1, "yes", "It answered the question."))
     put(recs, "feedback", feedback(2, p2, "partly", "The timeline was missing.", question=2, by="role: duty officer"))
 
     d = lambda *a, **k: put(recs, "decisions", decision(*a, **k))
     d(1, "templates", upd2, "approve", date="2026-11-10")
-    d(2, "standards", recs["standards"]["std.confidence@1"], "approve", date="2026-11-10")
+    d(2, "standards", recs["standards"]["std.analytic-confidence@1"], "approve", date="2026-11-10")
     d(3, "products", p1, "approve", date="2026-12-02")
     d(4, "products", p2, "reject", date="2026-12-02", reason="A required section is empty.")
     d(5, "products", p6, "approve", date="2026-12-03")

@@ -48,7 +48,7 @@ def delkey(key):
     return lambda r: r.pop(key)
 
 
-P1, T2, S1 = "PRD-0001", "tpl.status-update@2", "std.confidence@1"
+P1, T2, S1 = "PRD-0001", "tpl.status-update@2", "std.analytic-confidence@1"
 
 
 class Clean(Base):
@@ -220,8 +220,8 @@ def _cases():
     add("template section names unique", edit("templates", T2, lambda r: r["sections"][1].__setitem__("name", "Situation")), "SCHEMA")
     add("template section required flag", edit("templates", T2, lambda r: r["sections"][0].__setitem__("required", "yes")), "SCHEMA")
     add("template section required flag missing", edit("templates", T2, lambda r: r["sections"][0].pop("required")), "SCHEMA")
-    add("template input shape", edit("templates", T2, lambda r: r["sections"][0].__setitem__("inputs", ["no colon"])), "SCHEMA")
-    add("template standards shape", edit("templates", T2, setkey("standards", ["confidence"])), "SCHEMA")
+    add("template input shape", edit("templates", T2, lambda r: r["sections"][0].__setitem__("inputs", ["no colon"])), "P41", "note")
+    add("template standards shape", edit("templates", T2, setkey("standards", ["confidence"])), "P41", "note")
     add("template sections over 50", edit("templates", T2, setkey("sections", [section(i) for i in range(51)])), "SCHEMA")
     add("template version 0", edit("templates", T2, setkey("version", 0)), "P01")
     add("template version a bool", edit("templates", T2, setkey("version", True)), "SCHEMA")
@@ -231,8 +231,8 @@ def _cases():
     add("standard levels over 50", edit("standards", S1, setkey("levels", [{"label": str(i), "definition": "d"} for i in range(51)])), "SCHEMA")
     add("standard labels differing in case", edit("standards", S1, lambda r: r["levels"][1].__setitem__("label", "LOW")), "NOTE", "note")
     # feedback
-    add("feedback question shape", edit("feedback", "FBK-0001", setkey("question_id", "ASQ-0001")), "SCHEMA")
-    add("feedback question shape 2", edit("feedback", "FBK-0001", setkey("question_id", "asq:ASQ-1")), "SCHEMA")
+    add("feedback question shape", edit("feedback", "FBK-0001", setkey("question_id", "ASQ-0001")), "NOTE", "note")
+    add("feedback question shape 2", edit("feedback", "FBK-0001", setkey("question_id", "asq:ASQ-1")), "NOTE", "note")
     add("feedback stale product hash", edit("feedback", "FBK-0001", setkey("product_sha256", "0" * 64)), "P12", "note")
     add("feedback hash not hex", edit("feedback", "FBK-0001", setkey("product_sha256", "ABC")), "SCHEMA")
     # keys and types
@@ -244,10 +244,10 @@ def _cases():
     # reference rows
     add("rows not a list", edit("products", "PRD-0011", setkey("reference_checks", "x")), "SCHEMA")
     add("row shape", edit("products", "PRD-0011", setkey("reference_checks", [{"ref": "clear:CLR-0001"}])), "SCHEMA")
-    add("row checked without hash", edit("products", "PRD-0011", setkey("reference_checks", [{"ref": L.INPUT_REF, "checked": True, "item_sha256": None}])), "SCHEMA")
-    add("row unchecked with a hash", edit("products", "PRD-0011", setkey("reference_checks", [{"ref": L.INPUT_REF, "checked": False, "item_sha256": "1" * 64}])), "SCHEMA")
-    add("row for a reference not held", edit("products", "PRD-0011", setkey("reference_checks", [{"ref": "hunt:HNT-1", "checked": False, "item_sha256": None}])), "NOTE", "note")
-    add("row checked, no snapshot", edit("products", "PRD-0011", setkey("reference_checks", [{"ref": L.INPUT_REF, "checked": True, "item_sha256": "1" * 64}])), "P12", "note")
+    add("row checked without hash", edit("products", "PRD-0011", setkey("reference_checks", [dict(L.row(L.INPUT_REF, "1" * 64), item_sha256=None)])), "SCHEMA")
+    add("row unchecked with a hash", edit("products", "PRD-0011", setkey("reference_checks", [dict(L.row(L.INPUT_REF), item_sha256="1" * 64)])), "SCHEMA")
+    add("row for a reference not held", edit("products", "PRD-0011", setkey("reference_checks", [L.row("hunt:HNT-1", library="hunt")])), "NOTE", "note")
+    add("row checked, no snapshot", edit("products", "PRD-0011", setkey("reference_checks", [L.row(L.INPUT_REF, "1" * 64, library="other")])), "P12", "note")
     return c
 
 
@@ -339,12 +339,14 @@ class OneBreak(Base):
         problems, _ = lint.check_folder(path)
         self.assertTrue(any(p.startswith("FILE feedback") for p in problems))
 
-    def test_a_decision_on_a_bare_id_with_one_version_is_read(self):
+    def test_a_decision_on_a_bare_id_names_nothing_stored(self):
+        """Ruling R10: a decision is about ONE version, `<id>@<version>`; a bare id is a record that is not stored."""
         recs = L.records()
         rec = recs["templates"]["tpl.story@1"]
         recs["decisions"]["DEC-0020"] = dict(L.decision(20, "templates", rec, "approve"), target="tpl.story")
-        self.assertEqual(self.lint(recs), ([], []))
-        self.assertEqual(lint.derive_states(self.folder(recs))["tpl.story@1"], "approved-stated")
+        problems, _ = self.lint(recs)
+        self.assertTrue(any(p.startswith("P12") and "not a stored record" in p for p in problems), problems)
+        self.assertEqual(lint.derive_states(self.folder(recs))["tpl.story@1"], "draft")
 
     def test_as_of_notes_a_later_record_and_a_bad_date_is_noted(self):
         _, notes = self.lint(L.records(), as_of="2026-11-15")
@@ -356,7 +358,7 @@ class OneBreak(Base):
 
 class Catalogues(Base):
     def checked(self, sha):
-        return edit("products", "PRD-0011", setkey("reference_checks", [{"ref": L.INPUT_REF, "checked": True, "item_sha256": sha}]))
+        return edit("products", "PRD-0011", setkey("reference_checks", [L.row(L.INPUT_REF, sha)]))
 
     def test_a_checked_row_is_fine_against_its_snapshot(self):
         recs = self.checked(L.sha("item " + L.INPUT_REF))(L.records())

@@ -47,6 +47,7 @@ LIST_CAP = 100
 GAP_CAP = 20
 FILE_BYTES = 1 << 20
 SNAPSHOT_ITEMS_CAP = 20000
+CONF_STANDARD = "std.analytic-confidence"   # the one stated ID of the confidence standard (its highest stored version)
 CONF_FALLBACK = ("low", "moderate", "high")
 STATED_NOTE = "stated: this decision is a claim written in a file, not an authenticated record"
 STALE_DECISION_NOTE = "stale: the decision was written against a different version of the record"
@@ -55,11 +56,11 @@ NOT_APPROVED = "product is not approved-stated"
 TEMPLATE_KEYS = ("schema", "id", "version", "family", "title", "audience", "marking", "sections", "standards", "replaces",
                  "defaults", "gap_notes", "created", "content_hash", "reference_checks")
 STANDARD_KEYS = ("schema", "id", "version", "title", "levels", "usage", "replaces", "defaults", "gap_notes", "created",
-                 "content_hash")
+                 "content_hash", "reference_checks")
 PRODUCT_KEYS = ("schema", "id", "template_id", "template_version", "title", "audience", "marking", "sections", "by", "date",
                 "by_model", "replaces", "defaults", "gap_notes", "created", "content_hash", "reference_checks")
 FEEDBACK_KEYS = ("schema", "id", "product_id", "product_sha256", "question_id", "answered", "notes", "by", "date",
-                 "defaults", "gap_notes", "content_hash", "reference_checks")
+                 "defaults", "gap_notes", "created", "content_hash", "reference_checks")
 DECISION_KEYS = ("schema", "id", "target", "target_sha256", "decision", "by", "date", "reason")
 KEYS = {"template": TEMPLATE_KEYS, "standard": STANDARD_KEYS, "product": PRODUCT_KEYS, "feedback": FEEDBACK_KEYS,
         "decision": DECISION_KEYS}
@@ -79,7 +80,7 @@ DATE = re.compile(r"\d{4}-\d{2}-\d{2}\Z")
 TOKEN = re.compile(r"[a-z][a-z0-9]{1,15}\Z")
 REF = re.compile(r"([a-z][a-z0-9]{1,15}):([A-Za-z0-9][A-Za-z0-9._:@-]{0,99})\Z")
 # a hash with a locator: 64 hex digits (optionally `sha256:` first), one of # @ :, then a locator with no white space
-HASHLOC = re.compile(r"(?:sha256:)?[0-9a-f]{64}[#@:]\S{1,200}\Z")
+HASHLOC = re.compile(r"[0-9a-f]{64}#\S[^\n]{0,200}\Z")
 ASQ = re.compile(r"asq:ASQ-\d{4,}\Z")
 
 GAPS = {  # the gap notes of design 2.5 and 2.6, by wording
@@ -93,10 +94,20 @@ GAPS = {  # the gap notes of design 2.5 and 2.6, by wording
     "conf": "judgement has no confidence word", "rests": "judgement rests on nothing",
     "no_question": "feedback names no question", "answered": "answered word not in the known list, kept as stated",
     "no_role": "feedback names no role"}
-GAP_PATTERNS = (r"required field missing: [a-z_]+\Z", r"names no item of the [a-z0-9]+ catalogue\Z",
+GAP_PATTERNS = (r"required field missing: [a-z_]+\Z", r"product names no template\Z", r"feedback names no product\Z",
+                r"question is not of the form asq:ASQ-NNNN\Z", r"replaces is not a record id, left out\Z",
+                r"by_model is not a boolean, read as true\Z", r"section( \d+)? (is not a table, kept empty|has no name)\Z",
+                r"a section (is not a table, left out|has no name)\Z", r"level \d+ (is not a table, left out|has no label)\Z",
+                r"statement kind not in the known list, read as judgement\Z", r"statement has no text\Z",
+                r"is not a table, kept empty\Z", r"a basis entry is not a <token>:<id> reference or a hash with a locator, "
+                r"left out\Z", r"names no item of the [a-z0-9]+ catalogue\Z",
                 r"names \d+ items of the [a-z0-9]+ catalogue: a person must choose\Z",
                 r"stale: the item is no longer in the [a-z0-9]+ catalogue\Z", r"cut: [^\n]{1,200}\Z")
-DEFAULT_PATTERNS = (r"by_model: false \(default\)\Z", r"references: not checked \(no catalogue for [a-z0-9]+\)\Z")
+DEFAULT_PATTERNS = (r"by_model: false \(default\)\Z", r"references: not checked \(no catalogue for [a-z0-9]+\)\Z",
+                    r"references: not checked \(an entry is not of the form <token>:<id>\)\Z", r"version: 1 \(default\)\Z",
+                    r"template_version: 1 \(default\)\Z", r"created: \d{4}-\d{2}-\d{2} \(default, the date of the add\)\Z",
+                    r"section \d+ required: true \(default\)\Z",
+                    r"product_sha256: [0-9a-f]{64} \(default, the product as stored\)\Z")
 
 
 class FolderUnreadable(Exception):
@@ -144,6 +155,11 @@ def _date(x):
     except ValueError:
         return False
     return True
+
+
+def _strn(x):
+    """A text, or null: the value of a field that was not stated (ruling R4: a missing marking, date or reference is null)."""
+    return x is None or isinstance(x, str)
 
 
 def _nat(key):
@@ -355,16 +371,14 @@ def _targets(fold, kind, key):
 
 
 def _resolve_target(fold, target):
-    """A decision's target -> (kind, key) of a stored template, standard version or product; a bare template or standard id
-    names its highest stored version. None when nothing stored; ("other", id) for a feedback or decision record."""
+    """A decision's target -> (kind, key) of a stored template or standard version (`<id>@<version>`: a decision is about ONE
+    version, bound to its hash; a bare id names nothing stored) or a product. None when nothing stored; ("other", id) for a
+    feedback or decision record."""
     if not _isstr(target):
         return None
     for kind in ("template", "standard"):
         if target in fold.recs[kind]:
             return kind, target
-        vs = fold.versions(kind, target)
-        if vs:
-            return kind, f"{target}@{vs[-1]}"
     if target in fold.recs["product"]:
         return "product", target
     for kind in ("feedback", "decision"):
@@ -432,8 +446,8 @@ def _statements(prod):
 
 
 def _confidence_words(fold):
-    vs = fold.versions("standard", "std.confidence")
-    std = fold.get("standard", f"std.confidence@{vs[-1]}") if vs else None
+    vs = fold.versions("standard", CONF_STANDARD)
+    std = fold.get("standard", f"{CONF_STANDARD}@{vs[-1]}") if vs else None
     levels = std.get("levels") if std else None
     if isinstance(levels, list):
         words = {fold_line(r["label"]).casefold() for r in levels if isinstance(r, dict) and _isstr(r.get("label"))}
@@ -459,7 +473,8 @@ def _reasons(fold, pid, prod, markings, states):
     tpl = fold.get("template", f"{tid}@{tv}") if _isstr(tid) and _isint(tv) else None
     stmts = _statements(prod)
     if tpl is None:
-        reasons.append(f"template '{fold_line(str(tid))}@{fold_line(str(tv))}' is not stored")
+        reasons.append(f"template '{fold_line(str(tid))}@{fold_line(str(tv))}' is not stored, so its required sections "
+                       f"cannot be checked")
     else:
         secs = tpl.get("sections")
         have = {}
@@ -516,12 +531,13 @@ def _reasons(fold, pid, prod, markings, states):
         for ref in inputs:
             w = (markings or {}).get(ref)
             if not _blank(w):
-                got[ref] = fold_line(w)
+                got[ref] = w.strip()
         if got:
             top = max(got.values(), key=_rank)
             top = top if top in MARKINGS else "TLP:RED"
-            if _rank(fold_line(marking)) < _rank(top):
-                reasons.append(f"marking {fold_line(marking)} is weaker than the strictest input marking {top}")
+            mine = marking.strip() if marking.strip() in MARKINGS else "TLP:RED"
+            if _rank(mine) < _rank(top):
+                reasons.append(f"marking {mine} is weaker than the strictest input marking {top}")
     for ref in inputs:
         if _blank((markings or {}).get(ref)):
             reasons.append(f"input {ref} has no marking supplied")
@@ -585,6 +601,14 @@ def _liststr(x, cap=LIST_CAP):
     return isinstance(x, list) and len(x) <= cap and all(_isstr(i) for i in x)
 
 
+def _daten(x):
+    return x is None or _date(x)
+
+
+def _hexn(x):
+    return x is None or _hex(x)
+
+
 def _hex(x):
     return _isstr(x) and bool(HEX64.match(x))
 
@@ -607,14 +631,14 @@ def _shape(rep, file, rec, spec, hardkeys, optional, kind):
 
 def _marking(rep, file, rec):
     m = rec.get("marking")
-    if _isstr(m) and m.strip() and fold_line(m) not in MARKINGS:
+    if _isstr(m) and m.strip() and m.strip() not in MARKINGS:
         rep.soft(file, f"marking `{fold_line(m)[:40]}` is not in the known list: it is read as TLP:RED", "P50")
 
 
 def _refs_ok(rep, file, label, entries, shape, code="SCHEMA"):
     for e in entries:
         if _isstr(e) and not shape.match(e):
-            rep.hard(code, file, f"{label} entry is not a `<token>:<id>` reference")
+            rep.soft(file, f"{label} entry is not a `<token>:<id>` reference (kept, not checked)", "P41")
         elif _isstr(e):
             tok = e.split(":", 1)[0]
             if tok not in LIBRARIES:
@@ -688,7 +712,9 @@ def _snapshots(catalogues, rep):
 
 
 def _check_refrows(rep, file, rec, held, snaps):
-    """`reference_checks`: rows {ref, checked, item_sha256} the record keeps of its reference checks (design 2.6)."""
+    """`reference_checks`: rows {ref, checked, catalogue, item_sha256, reason}, one for each reference the record holds
+    (design 2.6; ruling R2). A checked row names the snapshot it was made against (`catalogue`: library, version,
+    content_sha256) and holds the item's `item_sha256`; an unchecked row holds neither and says why in `reason`."""
     rows = rec.get("reference_checks")
     if rows is None:
         return
@@ -698,32 +724,39 @@ def _check_refrows(rep, file, rec, held, snaps):
     seen, unknown = set(), set()
     for i, row in enumerate(rows):
         where = f"{file} reference_checks[{i}]"
-        if not (isinstance(row, dict) and _isstr(row.get("ref")) and REF.match(row["ref"]) and "item_sha256" in row
-                and isinstance(row.get("checked"), bool) and (row["item_sha256"] is None or _hex(row["item_sha256"]))):
-            rep.hard("SCHEMA", where, "a row is not {ref, checked, item_sha256}")
+        cat = row.get("catalogue") if isinstance(row, dict) else None
+        cat_ok = cat is None or (isinstance(cat, dict) and set(cat) == {"library", "version", "content_sha256"}
+                                 and _isstr(cat["library"]) and _isstr(cat["version"]) and _hex(cat["content_sha256"]))
+        if not (isinstance(row, dict) and set(row) == {"ref", "checked", "catalogue", "item_sha256", "reason"}
+                and _isstr(row["ref"]) and REF.match(row["ref"]) and isinstance(row["checked"], bool) and cat_ok
+                and (row["item_sha256"] is None or _hex(row["item_sha256"]))
+                and (row["reason"] is None or _isstr(row["reason"]))):
+            rep.hard("SCHEMA", where, "a row is not {ref, checked, catalogue, item_sha256, reason}")
             continue
-        for k in row:
-            if k not in ("ref", "checked", "item_sha256"):
-                rep.soft(where, f"unknown key `{k}`")
-        ref, tok = row["ref"], row["ref"].split(":", 1)[0]
+        ref = row["ref"]
         if ref in seen:
             rep.soft(where, "a second row for one reference")
         seen.add(ref)
         if ref not in held:
             rep.soft(where, "a row for a reference the record does not hold")
-        if row["checked"] and row["item_sha256"] is None:
-            rep.hard("SCHEMA", where, "checked, but no item_sha256")
-        if not row["checked"] and row["item_sha256"] is not None:
-            rep.hard("SCHEMA", where, "not checked, but an item_sha256")
         if row["checked"]:
-            if tok not in snaps:
-                unknown.add(tok)
+            if cat is None or row["item_sha256"] is None:
+                rep.hard("SCHEMA", where, "checked, but no catalogue or no item_sha256")
+                continue
+            lib = cat["library"]
+            if lib not in snaps:
+                unknown.add(lib)
             else:
                 item = ref.split(":", 1)[1]
-                if item not in snaps[tok]:
-                    rep.soft(where, f"stale: the item is no longer in the {tok} catalogue", "P12")
-                elif snaps[tok][item] != row["item_sha256"]:
-                    rep.soft(where, f"stale: the item has changed in the {tok} catalogue", "P12")
+                if item not in snaps[lib]:
+                    rep.soft(where, f"stale: the item is no longer in the {lib} catalogue", "P12")
+                elif snaps[lib][item] != row["item_sha256"]:
+                    rep.soft(where, f"stale: the item has changed in the {lib} catalogue", "P12")
+        else:
+            if row["item_sha256"] is not None:
+                rep.hard("SCHEMA", where, "not checked, but an item_sha256")
+            if _blank(row["reason"]):
+                rep.hard("SCHEMA", where, "not checked, and no reason says why")
     for tok in sorted(unknown):
         rep.soft(file, f"staleness against the {tok} catalogue is not known: no snapshot was supplied", "P12")
 
@@ -733,6 +766,8 @@ def _expect(rep, file, rec, conds):
     notes = rec.get("gap_notes") if _liststr(rec.get("gap_notes"), 10 ** 6) else []
     full = len(notes) >= GAP_CAP
     allowed = set(GAPS.values())
+    # a gap about a statement is said `statement <N>: <wording>` (ruling R3); the wording is what is judged
+    notes = [re.sub(r"\Astatement \d+: ", "", n) for n in notes]
     for n in notes:
         if n not in allowed and not any(re.match(p, n) for p in GAP_PATTERNS):
             rep.soft(file, "a gap note whose wording the design does not give", "P33")
@@ -766,7 +801,7 @@ def _check_templates(fold, rep, snaps, as_of):
     for key in fold.keys("template"):
         file, rec = fold.recs["template"][key]
         spec = {"schema": _isstr, "id": _isstr, "version": lambda x: _isint(x) and x >= 1, "family": _isstr,
-                "title": _isstr, "audience": _isstr, "marking": _isstr,
+                "title": _isstr, "audience": _isstr, "marking": _strn,
                 "sections": lambda x: isinstance(x, list) and len(x) <= 50, "standards": lambda x: _liststr(x, 20),
                 "replaces": lambda x: x is None or _isstr(x), "defaults": lambda x: _liststr(x, 10 ** 6),
                 "gap_notes": lambda x: _liststr(x, GAP_CAP), "created": _date, "content_hash": _hex}
@@ -807,7 +842,7 @@ def _check_templates(fold, rep, snaps, as_of):
             GAPS["family"]: _isstr(fam) and fam == "other",
             GAPS["marking"]: _blank(rec.get("marking")),
             GAPS["marking_unknown"]: _isstr(rec.get("marking")) and not _blank(rec["marking"])
-            and fold_line(rec["marking"]) not in MARKINGS,
+            and rec["marking"].strip() not in MARKINGS,
             GAPS["title"]: _blank(rec.get("title")), GAPS["audience"]: _blank(rec.get("audience")),
             GAPS["no_sections"]: isinstance(rec.get("sections"), list) and not rec["sections"],
             GAPS["no_standards"]: isinstance(rec.get("standards"), list) and not rec["standards"]})
@@ -854,9 +889,9 @@ def _after(rep, file, rec, field, as_of):
 def _check_products(fold, rep, snaps, as_of, states):
     for key in fold.keys("product"):
         file, rec = fold.recs["product"][key]
-        spec = {"schema": _isstr, "id": _isstr, "template_id": _isstr, "template_version": lambda x: _isint(x) and x >= 1,
-                "title": _isstr, "audience": _isstr, "marking": _isstr,
-                "sections": lambda x: isinstance(x, list) and len(x) <= 50, "by": _isstr, "date": _date,
+        spec = {"schema": _isstr, "id": _isstr, "template_id": _strn, "template_version": lambda x: _isint(x) and x >= 1,
+                "title": _isstr, "audience": _isstr, "marking": _strn,
+                "sections": lambda x: isinstance(x, list) and len(x) <= 50, "by": _isstr, "date": _daten,
                 "by_model": lambda x: isinstance(x, bool), "replaces": lambda x: x is None or _isstr(x),
                 "defaults": lambda x: _liststr(x, 10 ** 6), "gap_notes": lambda x: _liststr(x, GAP_CAP),
                 "created": _date, "content_hash": _hex}
@@ -910,7 +945,7 @@ def _check_products(fold, rep, snaps, as_of, states):
         _expect(rep, file, rec, {
             GAPS["marking"]: _blank(rec.get("marking")),
             GAPS["marking_unknown"]: _isstr(rec.get("marking")) and not _blank(rec["marking"])
-            and fold_line(rec["marking"]) not in MARKINGS,
+            and rec["marking"].strip() not in MARKINGS,
             GAPS["title"]: _blank(rec.get("title")), GAPS["audience"]: _blank(rec.get("audience")),
             GAPS["no_by"]: _blank(rec.get("by")), GAPS["no_date"]: _blank(rec.get("date")),
             GAPS["kind"]: flags["kind"], GAPS["basis"]: flags["basis"], GAPS["conf"]: flags["conf"],
@@ -967,14 +1002,14 @@ def _statement(rep, where, st, n, total, held, flags):
 def _check_feedback(fold, rep, snaps, as_of):
     for key in fold.keys("feedback"):
         file, rec = fold.recs["feedback"][key]
-        spec = {"schema": _isstr, "id": _isstr, "product_id": _isstr, "product_sha256": _hex, "question_id": _isstr,
-                "answered": _isstr, "notes": _isstr, "by": _isstr, "date": _date,
+        spec = {"schema": _isstr, "id": _isstr, "product_id": _strn, "product_sha256": _hexn, "question_id": _isstr,
+                "answered": _isstr, "notes": _isstr, "by": _isstr, "date": _daten,
                 "defaults": lambda x: _liststr(x, 10 ** 6), "gap_notes": lambda x: _liststr(x, GAP_CAP),
-                "content_hash": _hex}
+                "created": _date, "content_hash": _hex}
         _common(rep, fold, "feedback", key, file, rec, spec, ("schema", "id", "content_hash"), _COMMON_OPT)
         q = rec.get("question_id")
         if _isstr(q) and q != "" and not ASQ.match(q):
-            rep.hard("SCHEMA", file, "question_id is not `asq:ASQ-NNNN`")
+            rep.soft(file, "question_id is not `asq:ASQ-NNNN` (kept, not checked)")
         if _isstr(rec.get("answered")) and rec["answered"] not in ANSWERED:
             rep.soft(file, f"answered word `{fold_line(rec['answered'])[:30]}` is not in the known list, kept as stated")
         pid = rec.get("product_id")
@@ -1011,8 +1046,6 @@ def _check_decisions(fold, rep, as_of):
                                       "standard version)")
             else:
                 kind, key = hit
-                if "@" not in rec["target"] and kind in ("template", "standard") and len(fold.versions(kind, rec["target"])) > 1:
-                    rep.soft(file, "names a template or standard id with several versions: read as the highest")
                 if rec.get("target_sha256") != _full_hash(kind, fold.get(kind, key)):
                     rep.soft(file, STALE_DECISION_NOTE, "P12")
         if word == "reject" and not (_isstr(rec.get("reason")) and rec["reason"].strip()):
@@ -1321,7 +1354,7 @@ def check_render(text, path, product_id, markings=None, fmt="markdown"):
     if len(lines) < 2:
         return problems + ["P44 the render has no marking line first and last"]
     marking = prod.get("marking")
-    want = fold_line(marking) if not _blank(marking) and fold_line(marking) in MARKINGS else "TLP:RED"
+    want = marking.strip() if not _blank(marking) and marking.strip() in MARKINGS else "TLP:RED"
     if _plain(lines[0]) != want:
         add(f"P44 the first line is not the marking ({want})")
     if _plain(lines[-1]) != want:

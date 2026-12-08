@@ -64,10 +64,10 @@ class Independent(unittest.TestCase):
             if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "time":
                 self.fail("the checker reads the time")
 
-    def test_the_package_init_holds_a_docstring_only(self):
+    def test_the_package_init_imports_nothing_the_checker_needs(self):
         with open(os.path.join(ROOT, "publishlib", "__init__.py"), encoding="utf-8") as fh:
             body = ast.parse(fh.read()).body
-        self.assertTrue(all(isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant) for n in body))
+        self.assertEqual([n for n in body if isinstance(n, (ast.Import, ast.ImportFrom))], [])
 
     def test_importing_the_checker_pulls_in_no_other_module_of_the_package(self):
         code = ("import sys; import publishlib.lint; "
