@@ -1,0 +1,30 @@
+title = "A closed incident fills a longform template, is approved and is releasable"
+
+[[step]]
+run = ["add", "@tpl.json", "@std.json", "@prd.json", "--date", "2026-01-05"]
+exit = 0
+
+[[step]]
+run = ["check", "PRD-0001", "--marking", "hunt:HNT-0001=TLP:AMBER", "--marking", "clear:INC-0001=TLP:GREEN"]
+exit = 0
+contains = ["\"releasable\": \"no\"", "product is not approved-stated"]
+
+[[step]]
+run = ["approve", "PRD-0001", "--by", "A. Lead", "--date", "2026-01-06"]
+exit = 0
+
+[[step]]
+run = ["check", "PRD-0001", "--marking", "hunt:HNT-0001=TLP:AMBER", "--marking", "clear:INC-0001=TLP:GREEN"]
+exit = 0
+contains = ["\"releasable\": \"yes\""]
+notes = ["not of truth"]
+
+[[step]]
+run = ["render", "PRD-0001", "--format", "markdown", "--marking", "hunt:HNT-0001=TLP:AMBER", "--marking", "clear:INC-0001=TLP:GREEN"]
+exit = 0
+contains = ["**TLP:AMBER**", "**FACT**", "**JUDGEMENT**"]
+absent = ["NOT RELEASABLE"]
+
+[expect.states]
+"PRD-0001" = "approved-stated"
+

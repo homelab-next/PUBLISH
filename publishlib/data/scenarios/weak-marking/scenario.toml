@@ -1,0 +1,42 @@
+title = "A product marked weaker than its input is refused, then replaced by a stricter one"
+
+[[step]]
+run = ["add", "@tpl.json", "@std.json", "@weak.json", "--date", "2026-01-05"]
+exit = 0
+
+[[step]]
+run = ["approve", "PRD-0001", "--by", "A. Lead", "--date", "2026-01-06"]
+exit = 0
+
+[[step]]
+run = ["check", "PRD-0001", "--marking", "hunt:HNT-0001=TLP:AMBER", "--marking", "clear:INC-0001=TLP:GREEN"]
+exit = 0
+contains = ["marking TLP:GREEN is weaker than the strictest input marking TLP:AMBER"]
+
+[[step]]
+run = ["render", "PRD-0001", "--format", "text", "--marking", "hunt:HNT-0001=TLP:AMBER", "--marking", "clear:INC-0001=TLP:GREEN"]
+exit = 0
+contains = ["NOT RELEASABLE: marking TLP:GREEN is weaker"]
+
+[[step]]
+run = ["add", "@strong.json", "--date", "2026-01-05"]
+exit = 0
+
+[[step]]
+run = ["approve", "PRD-0002", "--by", "A. Lead", "--date", "2026-01-06"]
+exit = 0
+
+[[step]]
+run = ["check", "PRD-0002", "--marking", "hunt:HNT-0001=TLP:AMBER", "--marking", "clear:INC-0001=TLP:GREEN"]
+exit = 0
+contains = ["\"releasable\": \"yes\""]
+
+[[step]]
+run = ["check", "PRD-0002"]
+exit = 0
+contains = ["input hunt:HNT-0001 has no marking supplied", "input clear:INC-0001 has no marking supplied"]
+
+[expect.states]
+"PRD-0001" = "superseded"
+"PRD-0002" = "approved-stated"
+

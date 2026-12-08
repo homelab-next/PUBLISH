@@ -1,0 +1,34 @@
+# A product format: Threat brief.
+# Invented for exercises: no real organisation, person, incident or indicator.
+schema = "publish-template/1"
+id = "tpl.threat-brief"
+version = 1
+family = "brief"
+title = "Threat brief"
+audience = "role.executive-reader"
+marking = "TLP:AMBER"
+standards = ["publish:std.analytic-confidence"]
+
+[[sections]]
+name = "Bottom line"
+required = true
+description = "The one thing a reader must take away."
+inputs = []
+
+[[sections]]
+name = "Key judgements"
+required = true
+description = "The judgements, each with its confidence."
+inputs = []
+
+[[sections]]
+name = "Evidence"
+required = true
+description = "The facts the judgements rest on."
+inputs = ["hunt:finding", "clear:incident"]
+
+[[sections]]
+name = "Recommended actions"
+required = false
+description = "What the reader may want to do."
+inputs = []

@@ -1,0 +1,18 @@
+{
+ "content_sha256": "56ec26f383a8126c175f85eb01147979c6609d7d28df1731d34d728be1ef5337",
+ "items": [
+  {
+   "id": "LSN-0001",
+   "kind": "example",
+   "sections": [],
+   "sha256": "280122e757586b19fdb6eb9d69f3cee8908162306f0046f9336ac7684848d1df",
+   "state": "draft",
+   "status": "drafted",
+   "title": "Invented LSN-0001"
+  }
+ ],
+ "library": "learn",
+ "schema": "library-catalogue/1",
+ "version": "0.1.0",
+ "vocab": {}
+}

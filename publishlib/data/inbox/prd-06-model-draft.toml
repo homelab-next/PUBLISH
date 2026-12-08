@@ -1,0 +1,37 @@
+# A product: Threat brief: password reuse (model-drafted).
+# Invented for exercises: no real organisation, person, incident or indicator.
+schema = "publish-product/1"
+template_id = "tpl.threat-brief"
+template_version = 1
+title = "Threat brief: password reuse (model-drafted)"
+audience = "role.executive-reader"
+by = "a drafting model"
+date = "2026-01-07"
+marking = "TLP:AMBER"
+by_model = true
+
+[[sections]]
+name = "Bottom line"
+
+[[sections.statements]]
+kind = "judgement"
+text = "Password reuse is the main exposure."
+confidence = "moderate"
+rests_on = [3]
+
+[[sections]]
+name = "Key judgements"
+
+[[sections.statements]]
+kind = "judgement"
+text = "Reuse will keep causing sign-in alerts."
+confidence = "low"
+rests_on = [3]
+
+[[sections]]
+name = "Evidence"
+
+[[sections.statements]]
+kind = "fact"
+text = "Thirty accounts shared a password with another account."
+basis = ["hunt:HNT-0001"]

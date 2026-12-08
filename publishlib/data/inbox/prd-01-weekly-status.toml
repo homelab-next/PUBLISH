@@ -1,0 +1,41 @@
+# A product: Weekly status: sign-in hardening pilot.
+# Invented for exercises: no real organisation, person, incident or indicator.
+schema = "publish-product/1"
+template_id = "tpl.status-update"
+template_version = 1
+title = "Weekly status: sign-in hardening pilot"
+audience = "role.operations-lead"
+by = "role.analyst"
+date = "2026-01-05"
+marking = "TLP:AMBER"
+
+[[sections]]
+name = "Summary"
+
+[[sections.statements]]
+kind = "fact"
+text = "Two hunts finished this week and neither found misuse of the pilot accounts."
+basis = ["hunt:HNT-0001"]
+
+[[sections.statements]]
+kind = "judgement"
+text = "The pilot accounts are probably not being misused."
+confidence = "moderate"
+rests_on = [1]
+
+[[sections]]
+name = "What changed"
+
+[[sections.statements]]
+kind = "fact"
+text = "The incident review for the pilot accounts was closed."
+basis = ["clear:INC-0001"]
+
+[[sections]]
+name = "Risks and open points"
+
+[[sections.statements]]
+kind = "judgement"
+text = "The pilot group may be too small to show the effect of the change."
+confidence = "low"
+rests_on = [2, 3]

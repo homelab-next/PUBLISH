@@ -1,0 +1,38 @@
+title = "A model's draft is suggested and never passes; a person takes it into a new product"
+
+[[step]]
+run = ["add", "@tpl.json", "@std.json", "@model.json", "--date", "2026-01-05"]
+exit = 0
+
+[[step]]
+run = ["approve", "PRD-0001", "--by", "A. Lead", "--date", "2026-01-06"]
+exit = 0
+
+[[step]]
+run = ["check", "PRD-0001", "--marking", "hunt:HNT-0001=TLP:AMBER", "--marking", "clear:INC-0001=TLP:GREEN"]
+exit = 0
+contains = ["is suggested (model-drafted, not taken by a person)"]
+
+[[step]]
+run = ["render", "PRD-0001", "--format", "text", "--marking", "hunt:HNT-0001=TLP:AMBER", "--marking", "clear:INC-0001=TLP:GREEN"]
+exit = 0
+contains = ["[SUGGESTED] "]
+
+[[step]]
+run = ["add", "@person.json", "--date", "2026-01-05"]
+exit = 0
+
+[[step]]
+run = ["approve", "PRD-0002", "--by", "A. Lead", "--date", "2026-01-06"]
+exit = 0
+
+[[step]]
+run = ["check", "PRD-0002", "--marking", "hunt:HNT-0001=TLP:AMBER", "--marking", "clear:INC-0001=TLP:GREEN"]
+exit = 0
+contains = ["\"releasable\": \"yes\""]
+absent = ["suggested"]
+
+[expect.states]
+"PRD-0001" = "superseded"
+"PRD-0002" = "approved-stated"
+

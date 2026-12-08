@@ -1,0 +1,15 @@
+title = "No file and an unreadable file are turned away and nothing is stored"
+
+[[step]]
+run = ["add", "--date", "2026-01-05"]
+exit = 2
+
+[[step]]
+run = ["add", "@nothing.json", "--date", "2026-01-05"]
+exit = 2
+
+[[step]]
+run = ["list"]
+exit = 0
+contains = ["\"total\": 0"]
+

@@ -1,0 +1,28 @@
+title = "A marking that is not in the list is read as TLP:RED and is never weaker than an input"
+
+[[step]]
+run = ["add", "@tpl.json", "@std.json", "@prd.json", "--date", "2026-01-05"]
+exit = 0
+
+[[step]]
+run = ["approve", "PRD-0001", "--by", "A. Lead", "--date", "2026-01-06"]
+exit = 0
+
+[[step]]
+run = ["get", "PRD-0001"]
+exit = 0
+contains = ["marking not in the known list, read as TLP:RED"]
+
+[[step]]
+run = ["check", "PRD-0001", "--marking", "hunt:HNT-0001=TLP:AMBER", "--marking", "clear:INC-0001=TLP:GREEN"]
+exit = 0
+contains = ["\"releasable\": \"yes\"", "\"marking\": \"TLP:RED\""]
+
+[[step]]
+run = ["check", "PRD-0001", "--marking", "hunt:HNT-0001=SECRET", "--marking", "clear:INC-0001=TLP:CLEAR"]
+exit = 0
+contains = ["\"releasable\": \"yes\"", "not a marking"]
+
+[expect.states]
+"PRD-0001" = "approved-stated"
+

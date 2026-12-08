@@ -1,0 +1,34 @@
+# A product format: Status update.
+# Invented for exercises: no real organisation, person, incident or indicator.
+schema = "publish-template/1"
+id = "tpl.status-update"
+version = 1
+family = "update"
+title = "Status update"
+audience = "role.operations-lead"
+marking = "TLP:GREEN"
+standards = ["publish:std.analytic-confidence"]
+
+[[sections]]
+name = "Summary"
+required = true
+description = "Where things stand, in a few lines."
+inputs = ["hunt:finding", "clear:incident"]
+
+[[sections]]
+name = "What changed"
+required = true
+description = "What was done since the last update."
+inputs = ["harden:outcome"]
+
+[[sections]]
+name = "Risks and open points"
+required = true
+description = "What could go wrong and what is still open."
+inputs = []
+
+[[sections]]
+name = "Next steps"
+required = false
+description = "What happens next."
+inputs = []

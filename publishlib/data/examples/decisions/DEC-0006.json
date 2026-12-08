@@ -1,0 +1,10 @@
+{
+ "by": "A. Lead",
+ "date": "2026-01-03",
+ "decision": "approve",
+ "id": "DEC-0006",
+ "reason": null,
+ "schema": "publish-decision/1",
+ "target": "tpl.threat-brief@1",
+ "target_sha256": "cc85c97955937a09ae7b83f01e0e97489c7f770f73a40206c29dca7bda10758b"
+}

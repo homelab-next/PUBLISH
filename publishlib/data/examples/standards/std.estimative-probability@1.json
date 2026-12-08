@@ -1,0 +1,45 @@
+{
+ "content_hash": "5fc6145557ec58bcf9e08f628ab3013cfe3dfc9d0075a2308f0ee2481fd06a90",
+ "created": "2026-01-02",
+ "defaults": [
+  "created: 2026-01-02 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "std.estimative-probability",
+ "levels": [
+  {
+   "definition": "Between 1 and 5 percent.",
+   "label": "almost no chance"
+  },
+  {
+   "definition": "Between 5 and 20 percent.",
+   "label": "very unlikely"
+  },
+  {
+   "definition": "Between 20 and 45 percent.",
+   "label": "unlikely"
+  },
+  {
+   "definition": "Between 45 and 55 percent.",
+   "label": "roughly even chance"
+  },
+  {
+   "definition": "Between 55 and 80 percent.",
+   "label": "likely"
+  },
+  {
+   "definition": "Between 80 and 95 percent.",
+   "label": "very likely"
+  },
+  {
+   "definition": "Between 95 and 99 percent.",
+   "label": "almost certain"
+  }
+ ],
+ "reference_checks": [],
+ "replaces": null,
+ "schema": "publish-standard/1",
+ "title": "Words of estimative probability",
+ "usage": "Use the word, not a number of your own, when a judgement says how likely something is. The band is what the word means in this library.",
+ "version": 1
+}

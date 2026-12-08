@@ -1,0 +1,27 @@
+{
+ "content_sha256": "b3215e2df55945877359f87ca65614fd7d29ec187eb49922a081d0cb15be6274",
+ "items": [
+  {
+   "id": "HNT-0001",
+   "kind": "example",
+   "sections": [],
+   "sha256": "47b317d0cb7277c38fe8b4af7cf54cdeaeaa3059b85edf34d2d8886fe2c49875",
+   "state": "draft",
+   "status": "drafted",
+   "title": "Invented HNT-0001"
+  },
+  {
+   "id": "HNT-0002",
+   "kind": "example",
+   "sections": [],
+   "sha256": "55a479e7e849ee9ed557bc6b137209f653569314060becf5a079982cef40ae75",
+   "state": "draft",
+   "status": "drafted",
+   "title": "Invented HNT-0002"
+  }
+ ],
+ "library": "hunt",
+ "schema": "library-catalogue/1",
+ "version": "0.1.0",
+ "vocab": {}
+}

@@ -1,0 +1,10 @@
+{
+ "by": "A. Lead",
+ "date": "2026-01-11",
+ "decision": "approve",
+ "id": "DEC-0021",
+ "reason": null,
+ "schema": "publish-decision/1",
+ "target": "PRD-0009",
+ "target_sha256": "f4e25e9819fda7fd6d0077bfd4c0bfd7832b6479e7b917c92e580a773b95dac5"
+}

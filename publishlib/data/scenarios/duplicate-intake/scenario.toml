@@ -1,0 +1,23 @@
+title = "The same template version twice is stored once and the second is named"
+
+[[step]]
+run = ["add", "@tpl.json", "@tpl-again.json", "--date", "2026-01-05"]
+exit = 3
+notes = ["is already stored"]
+
+[[step]]
+run = ["add", "@tpl.json", "--date", "2026-01-05"]
+exit = 1
+
+[[step]]
+copy = { from = "templates/tpl.report@1.json", to = "templates/tpl.report@1-copy.json" }
+
+[[step]]
+run = ["get", "tpl.report"]
+exit = 1
+contains = ["more than one file"]
+
+[[step]]
+run = ["add", "@tpl-again.json", "--date", "2026-01-05"]
+exit = 1
+

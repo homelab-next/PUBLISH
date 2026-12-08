@@ -1,0 +1,28 @@
+{
+ "answered": "yes",
+ "by": "role.operations-lead",
+ "content_hash": "5a5054ff6846c65d9a0f2c3c84a04b191adc344431dc924e86abe4b73830377a",
+ "created": "2026-02-11",
+ "date": "2026-01-20",
+ "defaults": [
+  "created: 2026-02-11 (default, the date of the add)",
+  "references: not checked (no catalogue for asq)",
+  "product_sha256: 74a562298822946487cb956d9bdbedd6f008b63227a68363a46b96a0ef80b281 (default, the product as stored)"
+ ],
+ "gap_notes": [],
+ "id": "FBK-0002",
+ "notes": "Answered what was asked.",
+ "product_id": "PRD-0003",
+ "product_sha256": "74a562298822946487cb956d9bdbedd6f008b63227a68363a46b96a0ef80b281",
+ "question_id": "asq:ASQ-0002",
+ "reference_checks": [
+  {
+   "catalogue": null,
+   "checked": false,
+   "item_sha256": null,
+   "reason": "no catalogue for asq",
+   "ref": "asq:ASQ-0002"
+  }
+ ],
+ "schema": "publish-feedback/1"
+}

@@ -1,0 +1,41 @@
+# A product: Weekly status: week two.
+# Invented for exercises: no real organisation, person, incident or indicator.
+schema = "publish-product/1"
+template_id = "tpl.status-update"
+template_version = 1
+title = "Weekly status: week two"
+audience = "role.operations-lead"
+by = "role.analyst"
+date = "2026-01-12"
+marking = "TLP:AMBER"
+
+[[sections]]
+name = "Summary"
+
+[[sections.statements]]
+kind = "fact"
+text = "One hunt finished and found nothing unusual."
+basis = ["hunt:HNT-0002"]
+
+[[sections.statements]]
+kind = "judgement"
+text = "The week was quiet."
+confidence = "moderate"
+rests_on = [1]
+
+[[sections]]
+name = "What changed"
+
+[[sections.statements]]
+kind = "fact"
+text = "The policy change reached a second group."
+basis = ["harden:CHG-0001"]
+
+[[sections]]
+name = "Risks and open points"
+
+[[sections.statements]]
+kind = "judgement"
+text = "The second group is also small."
+confidence = "low"
+rests_on = [2]

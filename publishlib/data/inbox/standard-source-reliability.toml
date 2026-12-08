@@ -1,0 +1,31 @@
+# A standard: Source reliability.
+# Invented for exercises: no real organisation, person, incident or indicator.
+schema = "publish-standard/1"
+id = "std.source-reliability"
+version = 1
+title = "Source reliability"
+usage = "Say how far a source has been right before. It describes the source, not the single report it gave."
+
+[[levels]]
+label = "reliable"
+definition = "No doubt about the source: it has always been right."
+
+[[levels]]
+label = "usually reliable"
+definition = "A few doubts: it has mostly been right."
+
+[[levels]]
+label = "fairly reliable"
+definition = "Some doubts: it has been right about half of the time."
+
+[[levels]]
+label = "not usually reliable"
+definition = "Significant doubts: it is often wrong."
+
+[[levels]]
+label = "unreliable"
+definition = "No confidence: it is nearly always wrong."
+
+[[levels]]
+label = "cannot be judged"
+definition = "There is no basis for judging the source."

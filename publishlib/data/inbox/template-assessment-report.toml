@@ -1,0 +1,40 @@
+# A product format: Assessment report.
+# Invented for exercises: no real organisation, person, incident or indicator.
+schema = "publish-template/1"
+id = "tpl.assessment-report"
+version = 1
+family = "longform"
+title = "Assessment report"
+audience = "role.executive-reader"
+marking = "TLP:RED"
+standards = ["publish:std.analytic-confidence"]
+
+[[sections]]
+name = "Scope"
+required = true
+description = "What was assessed and what was left out."
+inputs = []
+
+[[sections]]
+name = "Method"
+required = true
+description = "How it was assessed."
+inputs = []
+
+[[sections]]
+name = "Findings"
+required = true
+description = "What was found."
+inputs = ["assess:finding"]
+
+[[sections]]
+name = "Risk rating"
+required = true
+description = "How serious the findings are, with confidence."
+inputs = []
+
+[[sections]]
+name = "Recommendations"
+required = true
+description = "What to do about them."
+inputs = []

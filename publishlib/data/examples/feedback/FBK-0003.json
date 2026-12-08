@@ -1,0 +1,28 @@
+{
+ "answered": "no",
+ "by": "role.all-staff",
+ "content_hash": "1282c0bed28244e72ed689dafd41e9732d1b634029432222aa3a4435883e0c4b",
+ "created": "2026-02-11",
+ "date": "2026-02-10",
+ "defaults": [
+  "created: 2026-02-11 (default, the date of the add)",
+  "references: not checked (no catalogue for asq)",
+  "product_sha256: 34bbe121051c327b0cc4f9db210f78437c4c28f3b727b283f4eb3bcaf37ad0d3 (default, the product as stored)"
+ ],
+ "gap_notes": [],
+ "id": "FBK-0003",
+ "notes": "The correction did not say what was wrong before.",
+ "product_id": "PRD-0008",
+ "product_sha256": "34bbe121051c327b0cc4f9db210f78437c4c28f3b727b283f4eb3bcaf37ad0d3",
+ "question_id": "asq:ASQ-0003",
+ "reference_checks": [
+  {
+   "catalogue": null,
+   "checked": false,
+   "item_sha256": null,
+   "reason": "no catalogue for asq",
+   "ref": "asq:ASQ-0003"
+  }
+ ],
+ "schema": "publish-feedback/1"
+}

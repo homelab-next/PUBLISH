@@ -1,0 +1,46 @@
+# A product format: Hunt report.
+# Invented for exercises: no real organisation, person, incident or indicator.
+schema = "publish-template/1"
+id = "tpl.hunt-report"
+version = 1
+family = "longform"
+title = "Hunt report"
+audience = "role.operations-lead"
+marking = "TLP:AMBER"
+standards = ["publish:std.analytic-confidence"]
+
+[[sections]]
+name = "Summary"
+required = true
+description = "The result of the hunt in a few lines."
+inputs = ["hunt:finding"]
+
+[[sections]]
+name = "Hypothesis"
+required = true
+description = "What was looked for and why."
+inputs = []
+
+[[sections]]
+name = "Method"
+required = true
+description = "What was done, step by step."
+inputs = []
+
+[[sections]]
+name = "Findings"
+required = true
+description = "What was found, or that nothing was."
+inputs = ["hunt:finding"]
+
+[[sections]]
+name = "Gaps and limits"
+required = true
+description = "What the hunt could not see."
+inputs = []
+
+[[sections]]
+name = "Next hunts"
+required = false
+description = "What to look for next."
+inputs = []

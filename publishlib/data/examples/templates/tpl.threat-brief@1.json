@@ -1,0 +1,58 @@
+{
+ "audience": "role.executive-reader",
+ "content_hash": "8de4f2fb3860b287526e7dcf8954431e81e563741be30b6d9bf650b1383688c1",
+ "created": "2026-01-02",
+ "defaults": [
+  "created: 2026-01-02 (default, the date of the add)",
+  "references: not checked (no catalogue for publish)"
+ ],
+ "family": "brief",
+ "gap_notes": [],
+ "id": "tpl.threat-brief",
+ "marking": "TLP:AMBER",
+ "reference_checks": [
+  {
+   "catalogue": null,
+   "checked": false,
+   "item_sha256": null,
+   "reason": "no catalogue for publish",
+   "ref": "publish:std.analytic-confidence"
+  }
+ ],
+ "replaces": null,
+ "schema": "publish-template/1",
+ "sections": [
+  {
+   "description": "The one thing a reader must take away.",
+   "inputs": [],
+   "name": "Bottom line",
+   "required": true
+  },
+  {
+   "description": "The judgements, each with its confidence.",
+   "inputs": [],
+   "name": "Key judgements",
+   "required": true
+  },
+  {
+   "description": "The facts the judgements rest on.",
+   "inputs": [
+    "hunt:finding",
+    "clear:incident"
+   ],
+   "name": "Evidence",
+   "required": true
+  },
+  {
+   "description": "What the reader may want to do.",
+   "inputs": [],
+   "name": "Recommended actions",
+   "required": false
+  }
+ ],
+ "standards": [
+  "publish:std.analytic-confidence"
+ ],
+ "title": "Threat brief",
+ "version": 1
+}

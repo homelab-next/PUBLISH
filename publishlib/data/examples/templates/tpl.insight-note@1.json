@@ -1,0 +1,51 @@
+{
+ "audience": "role.executive-reader",
+ "content_hash": "1507421b270bbd03a37e3300d26d7e4fd5100ba9ac230eb0b079b3984a1a0a93",
+ "created": "2026-01-02",
+ "defaults": [
+  "created: 2026-01-02 (default, the date of the add)",
+  "references: not checked (no catalogue for publish)"
+ ],
+ "family": "insight",
+ "gap_notes": [],
+ "id": "tpl.insight-note",
+ "marking": "TLP:GREEN",
+ "reference_checks": [
+  {
+   "catalogue": null,
+   "checked": false,
+   "item_sha256": null,
+   "reason": "no catalogue for publish",
+   "ref": "publish:std.analytic-confidence"
+  }
+ ],
+ "replaces": null,
+ "schema": "publish-template/1",
+ "sections": [
+  {
+   "description": "The insight, in one or two sentences.",
+   "inputs": [],
+   "name": "Insight",
+   "required": true
+  },
+  {
+   "description": "What it changes for the reader.",
+   "inputs": [],
+   "name": "Why it matters",
+   "required": true
+  },
+  {
+   "description": "The facts under it.",
+   "inputs": [
+    "hunt:finding"
+   ],
+   "name": "Evidence",
+   "required": true
+  }
+ ],
+ "standards": [
+  "publish:std.analytic-confidence"
+ ],
+ "title": "Insight note",
+ "version": 1
+}

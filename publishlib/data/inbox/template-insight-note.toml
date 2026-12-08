@@ -1,0 +1,28 @@
+# A product format: Insight note.
+# Invented for exercises: no real organisation, person, incident or indicator.
+schema = "publish-template/1"
+id = "tpl.insight-note"
+version = 1
+family = "insight"
+title = "Insight note"
+audience = "role.executive-reader"
+marking = "TLP:GREEN"
+standards = ["publish:std.analytic-confidence"]
+
+[[sections]]
+name = "Insight"
+required = true
+description = "The insight, in one or two sentences."
+inputs = []
+
+[[sections]]
+name = "Why it matters"
+required = true
+description = "What it changes for the reader."
+inputs = []
+
+[[sections]]
+name = "Evidence"
+required = true
+description = "The facts under it."
+inputs = ["hunt:finding"]

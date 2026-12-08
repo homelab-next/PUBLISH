@@ -1,0 +1,28 @@
+title = "A product changed by hand after its approval has a stale decision that counts for nothing"
+
+[[step]]
+run = ["add", "@tpl.json", "@std.json", "@prd.json", "--date", "2026-01-05"]
+exit = 0
+
+[[step]]
+run = ["approve", "PRD-0001", "--by", "A. Lead", "--date", "2026-01-06"]
+exit = 0
+
+[[step]]
+edit = { file = "products/PRD-0001.json", old = "A report", new = "A report, changed by hand" }
+
+[[step]]
+run = ["get", "PRD-0001"]
+exit = 3
+notes = ["stale: the decision was written against a different version of the record"]
+
+[[step]]
+run = ["check", "PRD-0001", "--marking", "hunt:HNT-0001=TLP:AMBER", "--marking", "clear:INC-0001=TLP:GREEN"]
+exit = 3
+contains = ["product is not approved-stated"]
+
+[expect.states]
+"PRD-0001" = "draft"
+
+[expect.standing]
+"DEC-0001" = "stale"

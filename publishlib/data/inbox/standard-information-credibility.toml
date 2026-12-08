@@ -1,0 +1,31 @@
+# A standard: Information credibility.
+# Invented for exercises: no real organisation, person, incident or indicator.
+schema = "publish-standard/1"
+id = "std.information-credibility"
+version = 1
+title = "Information credibility"
+usage = "Say how far one piece of information is supported, apart from the source that gave it."
+
+[[levels]]
+label = "confirmed"
+definition = "Supported by other independent information."
+
+[[levels]]
+label = "probably true"
+definition = "Consistent with other information, not yet independently supported."
+
+[[levels]]
+label = "possibly true"
+definition = "Not contradicted, but nothing else supports it."
+
+[[levels]]
+label = "doubtful"
+definition = "Not consistent with other information."
+
+[[levels]]
+label = "improbable"
+definition = "Contradicted by other information."
+
+[[levels]]
+label = "cannot be judged"
+definition = "There is no basis for judging the information."

@@ -1,0 +1,76 @@
+{
+ "audience": "role.executive-reader",
+ "by": "a drafting model",
+ "by_model": true,
+ "content_hash": "3dae81018b870dbb6211ec10c5430ea457c870dd35fde38f9907a836b3835bc3",
+ "created": "2026-01-05",
+ "date": "2026-01-07",
+ "defaults": [
+  "created: 2026-01-05 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "PRD-0006",
+ "marking": "TLP:AMBER",
+ "reference_checks": [
+  {
+   "catalogue": {
+    "content_sha256": "b3215e2df55945877359f87ca65614fd7d29ec187eb49922a081d0cb15be6274",
+    "library": "hunt",
+    "version": "0.1.0"
+   },
+   "checked": true,
+   "item_sha256": "47b317d0cb7277c38fe8b4af7cf54cdeaeaa3059b85edf34d2d8886fe2c49875",
+   "reason": null,
+   "ref": "hunt:HNT-0001"
+  }
+ ],
+ "replaces": null,
+ "schema": "publish-product/1",
+ "sections": [
+  {
+   "name": "Bottom line",
+   "statements": [
+    {
+     "basis": null,
+     "confidence": "moderate",
+     "kind": "judgement",
+     "rests_on": [
+      3
+     ],
+     "text": "Password reuse is the main exposure."
+    }
+   ]
+  },
+  {
+   "name": "Key judgements",
+   "statements": [
+    {
+     "basis": null,
+     "confidence": "low",
+     "kind": "judgement",
+     "rests_on": [
+      3
+     ],
+     "text": "Reuse will keep causing sign-in alerts."
+    }
+   ]
+  },
+  {
+   "name": "Evidence",
+   "statements": [
+    {
+     "basis": [
+      "hunt:HNT-0001"
+     ],
+     "confidence": null,
+     "kind": "fact",
+     "rests_on": null,
+     "text": "Thirty accounts shared a password with another account."
+    }
+   ]
+  }
+ ],
+ "template_id": "tpl.threat-brief",
+ "template_version": 1,
+ "title": "Threat brief: password reuse (model-drafted)"
+}

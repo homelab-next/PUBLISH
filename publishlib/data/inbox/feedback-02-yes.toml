@@ -1,0 +1,9 @@
+# A consumer's feedback on a product.
+# Invented for exercises: no real organisation, person, incident or indicator.
+schema = "publish-feedback/1"
+product_id = "PRD-0003"
+question_id = "asq:ASQ-0002"
+answered = "yes"
+notes = "Answered what was asked."
+by = "role.operations-lead"
+date = "2026-01-20"

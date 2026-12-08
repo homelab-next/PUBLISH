@@ -1,0 +1,27 @@
+# A product: Short story: the unlocked door (rejected).
+# Invented for exercises: no real organisation, person, incident or indicator.
+schema = "publish-product/1"
+template_id = "tpl.short-story"
+template_version = 1
+title = "Short story: the unlocked door (rejected)"
+audience = "role.all-staff"
+by = "role.analyst"
+date = "2026-01-08"
+marking = "TLP:CLEAR"
+
+[[sections]]
+name = "The story"
+
+[[sections.statements]]
+kind = "fact"
+text = "A visitor walked in behind a staff member."
+basis = ["learn:LSN-0099"]
+
+[[sections]]
+name = "The point"
+
+[[sections.statements]]
+kind = "judgement"
+text = "Doors should be checked."
+confidence = "low"
+rests_on = [1]

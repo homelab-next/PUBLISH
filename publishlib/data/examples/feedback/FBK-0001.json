@@ -1,0 +1,28 @@
+{
+ "answered": "partly",
+ "by": "role.operations-lead",
+ "content_hash": "6952be137e420454a7d0cf212d4caf44846f29d701e6c4a41d61f41835d1e848",
+ "created": "2026-02-11",
+ "date": "2026-01-09",
+ "defaults": [
+  "created: 2026-02-11 (default, the date of the add)",
+  "references: not checked (no catalogue for asq)",
+  "product_sha256: f5a787b3cda8fae06c2bb03431394b83f0ca636e0acdc01c8291051fd46be068 (default, the product as stored)"
+ ],
+ "gap_notes": [],
+ "id": "FBK-0001",
+ "notes": "The risks were clear; the next steps were missing.",
+ "product_id": "PRD-0001",
+ "product_sha256": "f5a787b3cda8fae06c2bb03431394b83f0ca636e0acdc01c8291051fd46be068",
+ "question_id": "asq:ASQ-0001",
+ "reference_checks": [
+  {
+   "catalogue": null,
+   "checked": false,
+   "item_sha256": null,
+   "reason": "no catalogue for asq",
+   "ref": "asq:ASQ-0001"
+  }
+ ],
+ "schema": "publish-feedback/1"
+}

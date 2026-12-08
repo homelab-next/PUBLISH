@@ -1,0 +1,46 @@
+# A product format: Incident report.
+# Invented for exercises: no real organisation, person, incident or indicator.
+schema = "publish-template/1"
+id = "tpl.incident-report"
+version = 1
+family = "longform"
+title = "Incident report"
+audience = "role.engineering-group"
+marking = "TLP:AMBER"
+standards = ["publish:std.analytic-confidence"]
+
+[[sections]]
+name = "Summary"
+required = true
+description = "What happened and how it ended."
+inputs = ["clear:incident"]
+
+[[sections]]
+name = "Timeline"
+required = true
+description = "What happened, in order."
+inputs = ["clear:incident"]
+
+[[sections]]
+name = "Impact"
+required = true
+description = "Who and what was affected."
+inputs = []
+
+[[sections]]
+name = "Cause"
+required = true
+description = "How it came about."
+inputs = []
+
+[[sections]]
+name = "Actions taken"
+required = true
+description = "What was done."
+inputs = []
+
+[[sections]]
+name = "Lessons"
+required = false
+description = "What to do differently."
+inputs = ["learn:lesson"]

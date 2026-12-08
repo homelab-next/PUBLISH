@@ -1,0 +1,100 @@
+{
+ "audience": "role.engineering-group",
+ "by": "role.analyst",
+ "by_model": false,
+ "content_hash": "24132cb57747a97f8da6cf25c8de48d11b80a6cb4736ad256cd10c5a9698d2a0",
+ "created": "2026-01-05",
+ "date": "2026-01-06",
+ "defaults": [
+  "by_model: false (default)",
+  "created: 2026-01-05 (default, the date of the add)"
+ ],
+ "gap_notes": [
+  "statement 2: statement kind not stated, read as judgement",
+  "statement 2: judgement has no confidence word",
+  "statement 2: judgement rests on nothing",
+  "statement 3: fact has no basis",
+  "statement 4: judgement has no confidence word",
+  "statement 4: judgement rests on nothing"
+ ],
+ "id": "PRD-0002",
+ "marking": "TLP:AMBER",
+ "reference_checks": [
+  {
+   "catalogue": {
+    "content_sha256": "0caec10855981c8e6e7e390ba7d5023792dce209a866f1475c8ebf546255cb52",
+    "library": "clear",
+    "version": "0.1.0"
+   },
+   "checked": true,
+   "item_sha256": "1d14754020383265fce4381735ee0bde44e0930adb96835e0b3ac0231f65294b",
+   "reason": null,
+   "ref": "clear:INC-0001"
+  }
+ ],
+ "replaces": null,
+ "schema": "publish-product/1",
+ "sections": [
+  {
+   "name": "Summary",
+   "statements": [
+    {
+     "basis": [
+      "clear:INC-0001"
+     ],
+     "confidence": null,
+     "kind": "fact",
+     "rests_on": null,
+     "text": "A message meant for one team reached another."
+    },
+    {
+     "basis": null,
+     "confidence": null,
+     "kind": null,
+     "rests_on": null,
+     "text": "It was nobody's fault."
+    }
+   ]
+  },
+  {
+   "name": "Timeline",
+   "statements": []
+  },
+  {
+   "name": "Impact",
+   "statements": [
+    {
+     "basis": [],
+     "confidence": null,
+     "kind": "fact",
+     "rests_on": null,
+     "text": "Two people read the message."
+    },
+    {
+     "basis": null,
+     "confidence": null,
+     "kind": "judgement",
+     "rests_on": [],
+     "text": "The harm was small."
+    }
+   ]
+  },
+  {
+   "name": "Cause",
+   "statements": [
+    {
+     "basis": null,
+     "confidence": "moderate",
+     "kind": "judgement",
+     "rests_on": [
+      1
+     ],
+     "text": "A look-alike mailbox name was chosen."
+    }
+   ]
+  }
+ ],
+ "template_id": "tpl.incident-report",
+ "template_version": 1,
+ "title": "Incident report: shared mailbox mix-up (draft)"
+}

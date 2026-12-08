@@ -1,0 +1,57 @@
+{
+ "audience": "role.all-staff",
+ "content_hash": "7233d2c1e05ee42bd04c19986c3130c8d8bcfb1ba578846cf6729f75432a89e8",
+ "created": "2026-01-02",
+ "defaults": [
+  "created: 2026-01-02 (default, the date of the add)",
+  "references: not checked (no catalogue for publish)"
+ ],
+ "family": "longform",
+ "gap_notes": [],
+ "id": "tpl.lessons-writeup",
+ "marking": "TLP:GREEN",
+ "reference_checks": [
+  {
+   "catalogue": null,
+   "checked": false,
+   "item_sha256": null,
+   "reason": "no catalogue for publish",
+   "ref": "publish:std.analytic-confidence"
+  }
+ ],
+ "replaces": null,
+ "schema": "publish-template/1",
+ "sections": [
+  {
+   "description": "The short story of the event.",
+   "inputs": [],
+   "name": "What happened",
+   "required": true
+  },
+  {
+   "description": "What to keep doing.",
+   "inputs": [],
+   "name": "What worked",
+   "required": true
+  },
+  {
+   "description": "What to do differently.",
+   "inputs": [
+    "learn:lesson"
+   ],
+   "name": "What to change",
+   "required": true
+  },
+  {
+   "description": "Who takes each change, as roles.",
+   "inputs": [],
+   "name": "Owners",
+   "required": false
+  }
+ ],
+ "standards": [
+  "publish:std.analytic-confidence"
+ ],
+ "title": "Lessons write-up",
+ "version": 1
+}

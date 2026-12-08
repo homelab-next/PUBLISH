@@ -1,0 +1,9 @@
+# A consumer's feedback on a product.
+# Invented for exercises: no real organisation, person, incident or indicator.
+schema = "publish-feedback/1"
+product_id = "PRD-0008"
+question_id = "asq:ASQ-0003"
+answered = "no"
+notes = "The correction did not say what was wrong before."
+by = "role.all-staff"
+date = "2026-02-10"

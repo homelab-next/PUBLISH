@@ -1,0 +1,21 @@
+{
+ "id": "std.analytic-confidence",
+ "levels": [
+  {
+   "definition": "Thin.",
+   "label": "low"
+  },
+  {
+   "definition": "Credible.",
+   "label": "moderate"
+  },
+  {
+   "definition": "Strong.",
+   "label": "high"
+  }
+ ],
+ "schema": "publish-standard/1",
+ "title": "Analytic confidence",
+ "usage": "Say how sure.",
+ "version": 1
+}

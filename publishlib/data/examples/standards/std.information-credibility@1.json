@@ -1,0 +1,41 @@
+{
+ "content_hash": "b3a7f37611b33f57d42d5a2ea69ab3b6b47da352b39711c4298921cb0d42ffc2",
+ "created": "2026-01-02",
+ "defaults": [
+  "created: 2026-01-02 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "std.information-credibility",
+ "levels": [
+  {
+   "definition": "Supported by other independent information.",
+   "label": "confirmed"
+  },
+  {
+   "definition": "Consistent with other information, not yet independently supported.",
+   "label": "probably true"
+  },
+  {
+   "definition": "Not contradicted, but nothing else supports it.",
+   "label": "possibly true"
+  },
+  {
+   "definition": "Not consistent with other information.",
+   "label": "doubtful"
+  },
+  {
+   "definition": "Contradicted by other information.",
+   "label": "improbable"
+  },
+  {
+   "definition": "There is no basis for judging the information.",
+   "label": "cannot be judged"
+  }
+ ],
+ "reference_checks": [],
+ "replaces": null,
+ "schema": "publish-standard/1",
+ "title": "Information credibility",
+ "usage": "Say how far one piece of information is supported, apart from the source that gave it.",
+ "version": 1
+}

@@ -1,0 +1,71 @@
+{
+ "audience": "role.operations-lead",
+ "content_hash": "030d77cdde288059aa77b294aee122a5e4ffceef6e5833d4725818998eacf0d5",
+ "created": "2026-01-02",
+ "defaults": [
+  "created: 2026-01-02 (default, the date of the add)",
+  "references: not checked (no catalogue for publish)"
+ ],
+ "family": "longform",
+ "gap_notes": [],
+ "id": "tpl.hunt-report",
+ "marking": "TLP:AMBER",
+ "reference_checks": [
+  {
+   "catalogue": null,
+   "checked": false,
+   "item_sha256": null,
+   "reason": "no catalogue for publish",
+   "ref": "publish:std.analytic-confidence"
+  }
+ ],
+ "replaces": null,
+ "schema": "publish-template/1",
+ "sections": [
+  {
+   "description": "The result of the hunt in a few lines.",
+   "inputs": [
+    "hunt:finding"
+   ],
+   "name": "Summary",
+   "required": true
+  },
+  {
+   "description": "What was looked for and why.",
+   "inputs": [],
+   "name": "Hypothesis",
+   "required": true
+  },
+  {
+   "description": "What was done, step by step.",
+   "inputs": [],
+   "name": "Method",
+   "required": true
+  },
+  {
+   "description": "What was found, or that nothing was.",
+   "inputs": [
+    "hunt:finding"
+   ],
+   "name": "Findings",
+   "required": true
+  },
+  {
+   "description": "What the hunt could not see.",
+   "inputs": [],
+   "name": "Gaps and limits",
+   "required": true
+  },
+  {
+   "description": "What to look for next.",
+   "inputs": [],
+   "name": "Next hunts",
+   "required": false
+  }
+ ],
+ "standards": [
+  "publish:std.analytic-confidence"
+ ],
+ "title": "Hunt report",
+ "version": 1
+}

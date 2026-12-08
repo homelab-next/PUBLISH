@@ -1,0 +1,26 @@
+{
+ "audience": "role.reader",
+ "family": "longform",
+ "id": "tpl.report",
+ "marking": "TLP:GREEN",
+ "schema": "publish-template/1",
+ "sections": [
+  {
+   "description": "",
+   "inputs": [],
+   "name": "Summary",
+   "required": true
+  },
+  {
+   "description": "",
+   "inputs": [],
+   "name": "Detail",
+   "required": true
+  }
+ ],
+ "standards": [
+  "publish:std.analytic-confidence"
+ ],
+ "title": "Report",
+ "version": 1
+}

@@ -1,0 +1,10 @@
+{
+ "by": "B. Reviewer",
+ "date": "2026-01-15",
+ "decision": "reject",
+ "id": "DEC-0022",
+ "reason": "The story names a lesson that is not stored.",
+ "schema": "publish-decision/1",
+ "target": "PRD-0009",
+ "target_sha256": "f4e25e9819fda7fd6d0077bfd4c0bfd7832b6479e7b917c92e580a773b95dac5"
+}

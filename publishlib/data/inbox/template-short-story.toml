@@ -1,0 +1,28 @@
+# A product format: Short story.
+# Invented for exercises: no real organisation, person, incident or indicator.
+schema = "publish-template/1"
+id = "tpl.short-story"
+version = 1
+family = "story"
+title = "Short story"
+audience = "role.all-staff"
+marking = "TLP:CLEAR"
+standards = ["publish:std.analytic-confidence"]
+
+[[sections]]
+name = "The story"
+required = true
+description = "What happened, told plainly."
+inputs = []
+
+[[sections]]
+name = "The point"
+required = true
+description = "What a reader should remember."
+inputs = []
+
+[[sections]]
+name = "Source"
+required = false
+description = "Where it came from."
+inputs = []

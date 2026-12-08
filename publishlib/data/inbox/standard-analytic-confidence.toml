@@ -1,0 +1,19 @@
+# A standard: Analytic confidence.
+# Invented for exercises: no real organisation, person, incident or indicator.
+schema = "publish-standard/1"
+id = "std.analytic-confidence"
+version = 1
+title = "Analytic confidence"
+usage = "Attach one word to every judgement to say how much weight the evidence under it can carry. Confidence is about the evidence, not about how important the judgement is."
+
+[[levels]]
+label = "low"
+definition = "The evidence is thin, second-hand or conflicting; the judgement could easily change."
+
+[[levels]]
+label = "moderate"
+definition = "The evidence is credible and fits together, but there is not enough of it to rule out another reading."
+
+[[levels]]
+label = "high"
+definition = "The evidence is plentiful, independent and consistent; another reading is hard to support."

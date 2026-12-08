@@ -1,0 +1,18 @@
+{
+ "content_sha256": "8457abc9bce6c3f2ba1c863ec84c65f5b9b5ed5b14283393af6f4afb30497964",
+ "items": [
+  {
+   "id": "FND-0001",
+   "kind": "example",
+   "sections": [],
+   "sha256": "1c4e7e68269e3418525eda25f6990b538c024ff7fa7fafa55b5e3f90e8bd92b3",
+   "state": "draft",
+   "status": "drafted",
+   "title": "Invented FND-0001"
+  }
+ ],
+ "library": "assess",
+ "schema": "library-catalogue/1",
+ "version": "0.1.0",
+ "vocab": {}
+}

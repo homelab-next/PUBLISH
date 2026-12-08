@@ -11,7 +11,8 @@ from .support import REPO, tmp
 FAMILY_FILES = ("test_contract.py",)
 FORBIDDEN = {"mkdtemp", "mkstemp", "TemporaryDirectory", "NamedTemporaryFile", "gettempdir", "mktemp", "rmtree"}
 TEMP_PLACE = r"^(/tmp|/dev/shm|/var/tmp)\b"
-SLICE = ("tests.test_markings",)
+SLICE = ("tests.test_markings", "tests.test_intake", "tests.test_decisions", "tests.test_render", "tests.test_cli_read",
+         "tests.test_context", "tests.test_mcp", "tests.test_examples", "tests.test_scenarios")
 
 
 class Hygiene(unittest.TestCase):

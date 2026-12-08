@@ -1,0 +1,9 @@
+# A consumer's feedback on a product.
+# Invented for exercises: no real organisation, person, incident or indicator.
+schema = "publish-feedback/1"
+product_id = "PRD-0001"
+question_id = "asq:ASQ-0001"
+answered = "partly"
+notes = "The risks were clear; the next steps were missing."
+by = "role.operations-lead"
+date = "2026-01-09"

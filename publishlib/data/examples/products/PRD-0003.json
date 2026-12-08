@@ -1,0 +1,135 @@
+{
+ "audience": "role.operations-lead",
+ "by": "role.analyst",
+ "by_model": false,
+ "content_hash": "313bba57a868010b852055079a7e79788d43508e4b01006150bace03f34db6eb",
+ "created": "2026-01-05",
+ "date": "2026-01-05",
+ "defaults": [
+  "by_model: false (default)",
+  "created: 2026-01-05 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "PRD-0003",
+ "marking": "TLP:AMBER",
+ "reference_checks": [
+  {
+   "catalogue": {
+    "content_sha256": "b3215e2df55945877359f87ca65614fd7d29ec187eb49922a081d0cb15be6274",
+    "library": "hunt",
+    "version": "0.1.0"
+   },
+   "checked": true,
+   "item_sha256": "47b317d0cb7277c38fe8b4af7cf54cdeaeaa3059b85edf34d2d8886fe2c49875",
+   "reason": null,
+   "ref": "hunt:HNT-0001"
+  },
+  {
+   "catalogue": {
+    "content_sha256": "b3215e2df55945877359f87ca65614fd7d29ec187eb49922a081d0cb15be6274",
+    "library": "hunt",
+    "version": "0.1.0"
+   },
+   "checked": true,
+   "item_sha256": "55a479e7e849ee9ed557bc6b137209f653569314060becf5a079982cef40ae75",
+   "reason": null,
+   "ref": "hunt:HNT-0002"
+  }
+ ],
+ "replaces": null,
+ "schema": "publish-product/1",
+ "sections": [
+  {
+   "name": "Summary",
+   "statements": [
+    {
+     "basis": [
+      "hunt:HNT-0001"
+     ],
+     "confidence": null,
+     "kind": "fact",
+     "rests_on": null,
+     "text": "No sign-ins outside working hours came from unknown devices."
+    },
+    {
+     "basis": null,
+     "confidence": "moderate",
+     "kind": "judgement",
+     "rests_on": [
+      1
+     ],
+     "text": "The pattern is probably normal shift work."
+    }
+   ]
+  },
+  {
+   "name": "Hypothesis",
+   "statements": [
+    {
+     "basis": null,
+     "confidence": "moderate",
+     "kind": "judgement",
+     "rests_on": [
+      1
+     ],
+     "text": "Shift workers explain the late sign-ins."
+    }
+   ]
+  },
+  {
+   "name": "Method",
+   "statements": [
+    {
+     "basis": [
+      "hunt:HNT-0002"
+     ],
+     "confidence": null,
+     "kind": "fact",
+     "rests_on": null,
+     "text": "Sign-in records for four weeks were grouped by hour."
+    }
+   ]
+  },
+  {
+   "name": "Findings",
+   "statements": [
+    {
+     "basis": [
+      "hunt:HNT-0002"
+     ],
+     "confidence": null,
+     "kind": "fact",
+     "rests_on": null,
+     "text": "Late sign-ins cluster at the end of the two evening shifts."
+    },
+    {
+     "basis": null,
+     "confidence": "high",
+     "kind": "judgement",
+     "rests_on": [
+      3,
+      4
+     ],
+     "text": "No further action is needed now."
+    }
+   ]
+  },
+  {
+   "name": "Gaps and limits",
+   "statements": [
+    {
+     "basis": null,
+     "confidence": "low",
+     "kind": "judgement",
+     "rests_on": [
+      4
+     ],
+     "text": "Guest accounts were not in the records."
+    }
+   ]
+  }
+ ],
+ "template_id": "tpl.hunt-report",
+ "template_version": 1,
+ "title": "Hunt report: unusual sign-in times"
+}

@@ -1,0 +1,36 @@
+{
+ "audience": "role.reader",
+ "by": "role.analyst",
+ "date": "2026-01-05",
+ "marking": "TLP:AMBER",
+ "schema": "publish-product/1",
+ "sections": [
+  {
+   "name": "Summary",
+   "statements": [
+    {
+     "kind": "fact",
+     "text": "No basis."
+    },
+    {
+     "kind": "judgement",
+     "rests_on": [
+      1
+     ],
+     "text": "No word."
+    },
+    {
+     "confidence": "high",
+     "kind": "judgement",
+     "text": "Rests on nothing."
+    },
+    {
+     "text": "No kind."
+    }
+   ]
+  }
+ ],
+ "template_id": "tpl.report",
+ "template_version": 1,
+ "title": "A report"
+}

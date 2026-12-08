@@ -1,0 +1,79 @@
+{
+ "audience": "role.executive-reader",
+ "by": "role.analyst",
+ "by_model": false,
+ "content_hash": "f913bec6d2f15ff156ae7174fac73702bf452cc10ed404524cc3579da06e9233",
+ "created": "2026-01-05",
+ "date": "2026-01-05",
+ "defaults": [
+  "by_model: false (default)",
+  "created: 2026-01-05 (default, the date of the add)"
+ ],
+ "gap_notes": [
+  "marking not stated"
+ ],
+ "id": "PRD-0005",
+ "marking": null,
+ "reference_checks": [
+  {
+   "catalogue": {
+    "content_sha256": "b3215e2df55945877359f87ca65614fd7d29ec187eb49922a081d0cb15be6274",
+    "library": "hunt",
+    "version": "0.1.0"
+   },
+   "checked": true,
+   "item_sha256": "55a479e7e849ee9ed557bc6b137209f653569314060becf5a079982cef40ae75",
+   "reason": null,
+   "ref": "hunt:HNT-0002"
+  }
+ ],
+ "replaces": null,
+ "schema": "publish-product/1",
+ "sections": [
+  {
+   "name": "Insight",
+   "statements": [
+    {
+     "basis": null,
+     "confidence": "moderate",
+     "kind": "judgement",
+     "rests_on": [
+      3
+     ],
+     "text": "Staff report more messages in the weeks after a training session."
+    }
+   ]
+  },
+  {
+   "name": "Why it matters",
+   "statements": [
+    {
+     "basis": null,
+     "confidence": "moderate",
+     "kind": "judgement",
+     "rests_on": [
+      3
+     ],
+     "text": "More reports mean earlier warning."
+    }
+   ]
+  },
+  {
+   "name": "Evidence",
+   "statements": [
+    {
+     "basis": [
+      "hunt:HNT-0002"
+     ],
+     "confidence": null,
+     "kind": "fact",
+     "rests_on": null,
+     "text": "Reports doubled in the two weeks after the session."
+    }
+   ]
+  }
+ ],
+ "template_id": "tpl.insight-note",
+ "template_version": 1,
+ "title": "Insight note: reports rise after training"
+}

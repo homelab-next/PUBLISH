@@ -1,0 +1,35 @@
+title = "Feedback is stored against a product's hash and printed as files for ASQ and LEARN"
+
+[[step]]
+run = ["add", "@tpl.json", "@std.json", "@prd.json", "--date", "2026-01-05"]
+exit = 0
+
+[[step]]
+run = ["add", "@f1.json", "@f2.json", "--date", "2026-01-05"]
+exit = 0
+
+[[step]]
+run = ["export", "--for", "asq", "--as-of", "2026-03-01"]
+exit = 0
+contains = ["publish-feedback-set/1", "asq:ASQ-0001", "asq:ASQ-0002"]
+
+[[step]]
+run = ["export", "--for", "learn", "--as-of", "2026-03-01"]
+exit = 0
+contains = ["Needs a timeline."]
+absent = ["Clear."]
+
+[[step]]
+run = ["export", "--for", "asq", "--as-of", "2026-01-31"]
+exit = 3
+notes = ["left out"]
+absent = ["asq:ASQ-0002"]
+
+[[step]]
+edit = { file = "products/PRD-0001.json", old = "A report", new = "A report, edited" }
+
+[[step]]
+run = ["export", "--for", "asq", "--as-of", "2026-03-01"]
+exit = 3
+notes = ["stale: the feedback was written against a different version of the product"]
+

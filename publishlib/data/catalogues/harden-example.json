@@ -1,0 +1,18 @@
+{
+ "content_sha256": "d9d5a3a8eb9b9df27b9a56d56f97a2d4228a8b71e2e4edfd0f39bb620e3ef94a",
+ "items": [
+  {
+   "id": "CHG-0001",
+   "kind": "example",
+   "sections": [],
+   "sha256": "cb62f05cd703540e5b6088f2164466d240664d4ac40c4035d19c10a10ea520e4",
+   "state": "draft",
+   "status": "drafted",
+   "title": "Invented CHG-0001"
+  }
+ ],
+ "library": "harden",
+ "schema": "library-catalogue/1",
+ "version": "0.1.0",
+ "vocab": {}
+}

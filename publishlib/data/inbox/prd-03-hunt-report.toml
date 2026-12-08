@@ -1,0 +1,64 @@
+# A product: Hunt report: unusual sign-in times.
+# Invented for exercises: no real organisation, person, incident or indicator.
+schema = "publish-product/1"
+template_id = "tpl.hunt-report"
+template_version = 1
+title = "Hunt report: unusual sign-in times"
+audience = "role.operations-lead"
+by = "role.analyst"
+date = "2026-01-05"
+marking = "TLP:AMBER"
+
+[[sections]]
+name = "Summary"
+
+[[sections.statements]]
+kind = "fact"
+text = "No sign-ins outside working hours came from unknown devices."
+basis = ["hunt:HNT-0001"]
+
+[[sections.statements]]
+kind = "judgement"
+text = "The pattern is probably normal shift work."
+confidence = "moderate"
+rests_on = [1]
+
+[[sections]]
+name = "Hypothesis"
+
+[[sections.statements]]
+kind = "judgement"
+text = "Shift workers explain the late sign-ins."
+confidence = "moderate"
+rests_on = [1]
+
+[[sections]]
+name = "Method"
+
+[[sections.statements]]
+kind = "fact"
+text = "Sign-in records for four weeks were grouped by hour."
+basis = ["hunt:HNT-0002"]
+
+[[sections]]
+name = "Findings"
+
+[[sections.statements]]
+kind = "fact"
+text = "Late sign-ins cluster at the end of the two evening shifts."
+basis = ["hunt:HNT-0002"]
+
+[[sections.statements]]
+kind = "judgement"
+text = "No further action is needed now."
+confidence = "high"
+rests_on = [3, 4]
+
+[[sections]]
+name = "Gaps and limits"
+
+[[sections.statements]]
+kind = "judgement"
+text = "Guest accounts were not in the records."
+confidence = "low"
+rests_on = [4]

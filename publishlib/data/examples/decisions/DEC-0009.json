@@ -1,0 +1,10 @@
+{
+ "by": "A. Lead",
+ "date": "2026-01-03",
+ "decision": "approve",
+ "id": "DEC-0009",
+ "reason": null,
+ "schema": "publish-decision/1",
+ "target": "tpl.assessment-report@1",
+ "target_sha256": "3f18063ac65aea3a7c3e4b031d9c423f31beca2d18a8ee31046bf348f270e2d8"
+}

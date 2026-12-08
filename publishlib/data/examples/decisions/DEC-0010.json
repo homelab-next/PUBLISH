@@ -1,0 +1,10 @@
+{
+ "by": "A. Lead",
+ "date": "2026-01-03",
+ "decision": "approve",
+ "id": "DEC-0010",
+ "reason": null,
+ "schema": "publish-decision/1",
+ "target": "tpl.lessons-writeup@1",
+ "target_sha256": "ce3aae3eca8920f65b77e144e33b734f9fb2210735428df891cad6edec62c23f"
+}

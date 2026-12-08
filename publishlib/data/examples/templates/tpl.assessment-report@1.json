@@ -1,0 +1,63 @@
+{
+ "audience": "role.executive-reader",
+ "content_hash": "2ba9eae86d0287b59b419c8137f78aae97ace5f4a6dc69f36d83da276257258e",
+ "created": "2026-01-02",
+ "defaults": [
+  "created: 2026-01-02 (default, the date of the add)",
+  "references: not checked (no catalogue for publish)"
+ ],
+ "family": "longform",
+ "gap_notes": [],
+ "id": "tpl.assessment-report",
+ "marking": "TLP:RED",
+ "reference_checks": [
+  {
+   "catalogue": null,
+   "checked": false,
+   "item_sha256": null,
+   "reason": "no catalogue for publish",
+   "ref": "publish:std.analytic-confidence"
+  }
+ ],
+ "replaces": null,
+ "schema": "publish-template/1",
+ "sections": [
+  {
+   "description": "What was assessed and what was left out.",
+   "inputs": [],
+   "name": "Scope",
+   "required": true
+  },
+  {
+   "description": "How it was assessed.",
+   "inputs": [],
+   "name": "Method",
+   "required": true
+  },
+  {
+   "description": "What was found.",
+   "inputs": [
+    "assess:finding"
+   ],
+   "name": "Findings",
+   "required": true
+  },
+  {
+   "description": "How serious the findings are, with confidence.",
+   "inputs": [],
+   "name": "Risk rating",
+   "required": true
+  },
+  {
+   "description": "What to do about them.",
+   "inputs": [],
+   "name": "Recommendations",
+   "required": true
+  }
+ ],
+ "standards": [
+  "publish:std.analytic-confidence"
+ ],
+ "title": "Assessment report",
+ "version": 1
+}

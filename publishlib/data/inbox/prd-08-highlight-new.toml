@@ -1,0 +1,35 @@
+# A product: Highlight: quiet month (corrected).
+# Invented for exercises: no real organisation, person, incident or indicator.
+schema = "publish-product/1"
+template_id = "tpl.highlight-card"
+template_version = 2
+title = "Highlight: quiet month (corrected)"
+audience = "role.all-staff"
+by = "role.analyst"
+date = "2026-02-02"
+marking = "TLP:GREEN"
+replaces = "PRD-0007"
+
+[[sections]]
+name = "Headline"
+
+[[sections.statements]]
+kind = "fact"
+text = "One minor incident this month."
+basis = ["learn:LSN-0001"]
+
+[[sections]]
+name = "Detail"
+
+[[sections.statements]]
+kind = "fact"
+text = "A mailbox mix-up was found and closed within a day."
+basis = ["learn:LSN-0001"]
+
+[[sections]]
+name = "Credit"
+
+[[sections.statements]]
+kind = "fact"
+text = "The service desk role closed it."
+basis = ["learn:LSN-0001"]

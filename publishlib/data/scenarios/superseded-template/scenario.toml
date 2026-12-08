@@ -1,0 +1,25 @@
+title = "A superseded template version is a note, not a reason"
+
+[[step]]
+run = ["add", "@tpl.json", "@std.json", "@prd.json", "--date", "2026-01-05"]
+exit = 0
+
+[[step]]
+run = ["approve", "PRD-0001", "--by", "A. Lead", "--date", "2026-01-06"]
+exit = 0
+
+[[step]]
+run = ["add", "@tpl2.json", "--date", "2026-01-05"]
+exit = 0
+
+[[step]]
+run = ["check", "PRD-0001", "--marking", "hunt:HNT-0001=TLP:AMBER", "--marking", "clear:INC-0001=TLP:GREEN"]
+exit = 0
+contains = ["\"releasable\": \"yes\""]
+notes = ["superseded by tpl.report@2", "not a reason"]
+
+[expect.states]
+"tpl.report@1" = "superseded"
+"tpl.report@2" = "draft"
+"PRD-0001" = "approved-stated"
+

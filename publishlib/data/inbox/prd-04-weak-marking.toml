@@ -1,0 +1,41 @@
+# A product: Threat brief: phishing wave (marking too weak).
+# Invented for exercises: no real organisation, person, incident or indicator.
+schema = "publish-product/1"
+template_id = "tpl.threat-brief"
+template_version = 1
+title = "Threat brief: phishing wave (marking too weak)"
+audience = "role.executive-reader"
+by = "role.analyst"
+date = "2026-01-05"
+marking = "TLP:GREEN"
+
+[[sections]]
+name = "Bottom line"
+
+[[sections.statements]]
+kind = "judgement"
+text = "The wave is small and fading."
+confidence = "moderate"
+rests_on = [3]
+
+[[sections]]
+name = "Key judgements"
+
+[[sections.statements]]
+kind = "judgement"
+text = "The senders are likely a single group."
+confidence = "low"
+rests_on = [3]
+
+[[sections]]
+name = "Evidence"
+
+[[sections.statements]]
+kind = "fact"
+text = "Forty look-alike messages were reported in one week."
+basis = ["hunt:HNT-0001"]
+
+[[sections.statements]]
+kind = "fact"
+text = "Reports fell to six the week after."
+basis = ["hunt:HNT-0002"]

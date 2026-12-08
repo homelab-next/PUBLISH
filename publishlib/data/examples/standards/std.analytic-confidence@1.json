@@ -1,0 +1,29 @@
+{
+ "content_hash": "502e8e2018f90b795f98c941c1b9fd00ef4a43d3774fc81dc44f52f9f1a57ea5",
+ "created": "2026-01-02",
+ "defaults": [
+  "created: 2026-01-02 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "std.analytic-confidence",
+ "levels": [
+  {
+   "definition": "The evidence is thin, second-hand or conflicting; the judgement could easily change.",
+   "label": "low"
+  },
+  {
+   "definition": "The evidence is credible and fits together, but there is not enough of it to rule out another reading.",
+   "label": "moderate"
+  },
+  {
+   "definition": "The evidence is plentiful, independent and consistent; another reading is hard to support.",
+   "label": "high"
+  }
+ ],
+ "reference_checks": [],
+ "replaces": null,
+ "schema": "publish-standard/1",
+ "title": "Analytic confidence",
+ "usage": "Attach one word to every judgement to say how much weight the evidence under it can carry. Confidence is about the evidence, not about how important the judgement is.",
+ "version": 1
+}

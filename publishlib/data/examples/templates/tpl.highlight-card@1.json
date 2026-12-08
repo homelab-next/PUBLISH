@@ -1,0 +1,43 @@
+{
+ "audience": "role.all-staff",
+ "content_hash": "4a26e8618039dc137f4ea16a476405290aa798029da8a9d69960c46eb1acdfa5",
+ "created": "2026-01-02",
+ "defaults": [
+  "created: 2026-01-02 (default, the date of the add)",
+  "references: not checked (no catalogue for publish)"
+ ],
+ "family": "highlight",
+ "gap_notes": [],
+ "id": "tpl.highlight-card",
+ "marking": "TLP:CLEAR",
+ "reference_checks": [
+  {
+   "catalogue": null,
+   "checked": false,
+   "item_sha256": null,
+   "reason": "no catalogue for publish",
+   "ref": "publish:std.analytic-confidence"
+  }
+ ],
+ "replaces": null,
+ "schema": "publish-template/1",
+ "sections": [
+  {
+   "description": "One line.",
+   "inputs": [],
+   "name": "Headline",
+   "required": true
+  },
+  {
+   "description": "Two or three lines.",
+   "inputs": [],
+   "name": "Detail",
+   "required": true
+  }
+ ],
+ "standards": [
+  "publish:std.analytic-confidence"
+ ],
+ "title": "Highlight card",
+ "version": 1
+}

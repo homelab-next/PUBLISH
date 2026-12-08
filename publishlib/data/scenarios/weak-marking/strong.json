@@ -1,0 +1,45 @@
+{
+ "audience": "role.reader",
+ "by": "role.analyst",
+ "date": "2026-01-05",
+ "marking": "TLP:AMBER",
+ "replaces": "PRD-0001",
+ "schema": "publish-product/1",
+ "sections": [
+  {
+   "name": "Summary",
+   "statements": [
+    {
+     "basis": [
+      "hunt:HNT-0001"
+     ],
+     "kind": "fact",
+     "text": "Two hosts were checked."
+    },
+    {
+     "confidence": "moderate",
+     "kind": "judgement",
+     "rests_on": [
+      1
+     ],
+     "text": "Nothing unusual."
+    }
+   ]
+  },
+  {
+   "name": "Detail",
+   "statements": [
+    {
+     "basis": [
+      "clear:INC-0001"
+     ],
+     "kind": "fact",
+     "text": "One was slow."
+    }
+   ]
+  }
+ ],
+ "template_id": "tpl.report",
+ "template_version": 1,
+ "title": "A report"
+}

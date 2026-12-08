@@ -1,0 +1,29 @@
+# A product format: Highlight card.
+# Invented for exercises: no real organisation, person, incident or indicator.
+schema = "publish-template/1"
+id = "tpl.highlight-card"
+version = 2
+family = "highlight"
+title = "Highlight card"
+audience = "role.all-staff"
+marking = "TLP:CLEAR"
+standards = ["publish:std.analytic-confidence"]
+replaces = "tpl.highlight-card@1"
+
+[[sections]]
+name = "Headline"
+required = true
+description = "One line."
+inputs = []
+
+[[sections]]
+name = "Detail"
+required = true
+description = "Two or three lines."
+inputs = []
+
+[[sections]]
+name = "Credit"
+required = false
+description = "Who did the work, as a role."
+inputs = []

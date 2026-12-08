@@ -1,0 +1,35 @@
+# A product: Lessons write-up: the mailbox mix-up.
+# Invented for exercises: no real organisation, person, incident or indicator.
+schema = "publish-product/1"
+template_id = "tpl.lessons-writeup"
+template_version = 1
+title = "Lessons write-up: the mailbox mix-up"
+audience = "role.all-staff"
+by = "role.analyst"
+date = "2026-02-03"
+marking = "TLP:GREEN"
+
+[[sections]]
+name = "What happened"
+
+[[sections.statements]]
+kind = "fact"
+text = "A message reached the wrong team."
+basis = ["clear:INC-0001"]
+
+[[sections]]
+name = "What worked"
+
+[[sections.statements]]
+kind = "fact"
+text = "The service desk closed it within a day."
+basis = ["learn:LSN-0001"]
+
+[[sections]]
+name = "What to change"
+
+[[sections.statements]]
+kind = "judgement"
+text = "Mailbox names should not look alike."
+confidence = "moderate"
+rests_on = [1, 2]

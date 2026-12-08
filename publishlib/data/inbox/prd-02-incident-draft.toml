@@ -1,0 +1,48 @@
+# A product: Incident report: shared mailbox mix-up (draft).
+# Invented for exercises: no real organisation, person, incident or indicator.
+schema = "publish-product/1"
+template_id = "tpl.incident-report"
+template_version = 1
+title = "Incident report: shared mailbox mix-up (draft)"
+audience = "role.engineering-group"
+by = "role.analyst"
+date = "2026-01-06"
+marking = "TLP:AMBER"
+
+[[sections]]
+name = "Summary"
+
+[[sections.statements]]
+kind = "fact"
+text = "A message meant for one team reached another."
+basis = ["clear:INC-0001"]
+
+[[sections.statements]]
+text = "It was nobody's fault."
+
+[[sections]]
+name = "Timeline"
+statements = []
+
+[[sections]]
+name = "Impact"
+
+[[sections.statements]]
+kind = "fact"
+text = "Two people read the message."
+basis = []
+
+[[sections.statements]]
+kind = "judgement"
+text = "The harm was small."
+confidence = ""
+rests_on = []
+
+[[sections]]
+name = "Cause"
+
+[[sections.statements]]
+kind = "judgement"
+text = "A look-alike mailbox name was chosen."
+confidence = "moderate"
+rests_on = [1]

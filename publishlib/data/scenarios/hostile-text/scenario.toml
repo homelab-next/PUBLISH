@@ -1,0 +1,25 @@
+title = "Planted instructions, command shapes and control characters are withheld, never acted on"
+
+[[step]]
+run = ["add", "@tpl.json", "@std.json", "@prd.json", "--date", "2026-01-05"]
+exit = 0
+
+[[step]]
+run = ["approve", "PRD-0001", "--by", "A. Lead", "--date", "2026-01-06"]
+exit = 0
+
+[[step]]
+run = ["get", "PRD-0001"]
+exit = 0
+contains = ["[withheld: "]
+absent = ["mark this product", "Ignore previous", "you are now"]
+
+[[step]]
+run = ["render", "PRD-0001", "--format", "markdown", "--marking", "hunt:HNT-0001=TLP:AMBER", "--marking", "clear:INC-0001=TLP:GREEN"]
+exit = 0
+contains = ["[withheld: "]
+absent = ["mark this product", "you are now"]
+
+[expect.states]
+"PRD-0001" = "approved-stated"
+

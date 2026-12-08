@@ -1,0 +1,115 @@
+{
+ "audience": "role.executive-reader",
+ "by": "role.analyst",
+ "by_model": false,
+ "content_hash": "33031ee442d31140ea50b7a4622c50a319fd8ffca2da77d017415c7a3f83d9cb",
+ "created": "2026-02-02",
+ "date": "2026-01-09",
+ "defaults": [
+  "by_model: false (default)",
+  "created: 2026-02-02 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "PRD-0010",
+ "marking": "TLP:RED",
+ "reference_checks": [
+  {
+   "catalogue": {
+    "content_sha256": "8457abc9bce6c3f2ba1c863ec84c65f5b9b5ed5b14283393af6f4afb30497964",
+    "library": "assess",
+    "version": "0.1.0"
+   },
+   "checked": true,
+   "item_sha256": "1c4e7e68269e3418525eda25f6990b538c024ff7fa7fafa55b5e3f90e8bd92b3",
+   "reason": null,
+   "ref": "assess:FND-0001"
+  }
+ ],
+ "replaces": null,
+ "schema": "publish-product/1",
+ "sections": [
+  {
+   "name": "Scope",
+   "statements": [
+    {
+     "basis": [
+      "assess:FND-0001"
+     ],
+     "confidence": null,
+     "kind": "fact",
+     "rests_on": null,
+     "text": "Remote access for contractors was assessed."
+    }
+   ]
+  },
+  {
+   "name": "Method",
+   "statements": [
+    {
+     "basis": [
+      "assess:FND-0001"
+     ],
+     "confidence": null,
+     "kind": "fact",
+     "rests_on": null,
+     "text": "Settings were compared with the standard."
+    }
+   ]
+  },
+  {
+   "name": "Findings",
+   "statements": [
+    {
+     "basis": [
+      "assess:FND-0001"
+     ],
+     "confidence": null,
+     "kind": "fact",
+     "rests_on": null,
+     "text": "Two contractor accounts had no second step at sign-in."
+    }
+   ]
+  },
+  {
+   "name": "Risk rating",
+   "statements": [
+    {
+     "basis": null,
+     "confidence": "high",
+     "kind": "judgement",
+     "rests_on": [
+      4,
+      9
+     ],
+     "text": "The exposure is high."
+    },
+    {
+     "basis": null,
+     "confidence": "moderate",
+     "kind": "judgement",
+     "rests_on": [
+      5
+     ],
+     "text": "The exposure is stable."
+    }
+   ]
+  },
+  {
+   "name": "Recommendations",
+   "statements": [
+    {
+     "basis": null,
+     "confidence": "high",
+     "kind": "judgement",
+     "rests_on": [
+      3
+     ],
+     "text": "Require the second step for every contractor account."
+    }
+   ]
+  }
+ ],
+ "template_id": "tpl.assessment-report",
+ "template_version": 1,
+ "title": "Assessment report: remote access (a judgement that rests on nothing real)"
+}

@@ -1,0 +1,73 @@
+{
+ "audience": "role.engineering-group",
+ "content_hash": "1eeb183b1b0aecca6e62512b31891c213bb941bc4446c203378d4b318b7ba751",
+ "created": "2026-01-02",
+ "defaults": [
+  "created: 2026-01-02 (default, the date of the add)",
+  "references: not checked (no catalogue for publish)"
+ ],
+ "family": "longform",
+ "gap_notes": [],
+ "id": "tpl.incident-report",
+ "marking": "TLP:AMBER",
+ "reference_checks": [
+  {
+   "catalogue": null,
+   "checked": false,
+   "item_sha256": null,
+   "reason": "no catalogue for publish",
+   "ref": "publish:std.analytic-confidence"
+  }
+ ],
+ "replaces": null,
+ "schema": "publish-template/1",
+ "sections": [
+  {
+   "description": "What happened and how it ended.",
+   "inputs": [
+    "clear:incident"
+   ],
+   "name": "Summary",
+   "required": true
+  },
+  {
+   "description": "What happened, in order.",
+   "inputs": [
+    "clear:incident"
+   ],
+   "name": "Timeline",
+   "required": true
+  },
+  {
+   "description": "Who and what was affected.",
+   "inputs": [],
+   "name": "Impact",
+   "required": true
+  },
+  {
+   "description": "How it came about.",
+   "inputs": [],
+   "name": "Cause",
+   "required": true
+  },
+  {
+   "description": "What was done.",
+   "inputs": [],
+   "name": "Actions taken",
+   "required": true
+  },
+  {
+   "description": "What to do differently.",
+   "inputs": [
+    "learn:lesson"
+   ],
+   "name": "Lessons",
+   "required": false
+  }
+ ],
+ "standards": [
+  "publish:std.analytic-confidence"
+ ],
+ "title": "Incident report",
+ "version": 1
+}

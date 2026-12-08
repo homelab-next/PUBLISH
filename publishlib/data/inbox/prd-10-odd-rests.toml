@@ -1,0 +1,58 @@
+# A product: Assessment report: remote access (a judgement that rests on nothing real).
+# Invented for exercises: no real organisation, person, incident or indicator.
+schema = "publish-product/1"
+template_id = "tpl.assessment-report"
+template_version = 1
+title = "Assessment report: remote access (a judgement that rests on nothing real)"
+audience = "role.executive-reader"
+by = "role.analyst"
+date = "2026-01-09"
+marking = "TLP:RED"
+
+[[sections]]
+name = "Scope"
+
+[[sections.statements]]
+kind = "fact"
+text = "Remote access for contractors was assessed."
+basis = ["assess:FND-0001"]
+
+[[sections]]
+name = "Method"
+
+[[sections.statements]]
+kind = "fact"
+text = "Settings were compared with the standard."
+basis = ["assess:FND-0001"]
+
+[[sections]]
+name = "Findings"
+
+[[sections.statements]]
+kind = "fact"
+text = "Two contractor accounts had no second step at sign-in."
+basis = ["assess:FND-0001"]
+
+[[sections]]
+name = "Risk rating"
+
+[[sections.statements]]
+kind = "judgement"
+text = "The exposure is high."
+confidence = "high"
+rests_on = [4, 9]
+
+[[sections.statements]]
+kind = "judgement"
+text = "The exposure is stable."
+confidence = "moderate"
+rests_on = [5]
+
+[[sections]]
+name = "Recommendations"
+
+[[sections.statements]]
+kind = "judgement"
+text = "Require the second step for every contractor account."
+confidence = "high"
+rests_on = [3]

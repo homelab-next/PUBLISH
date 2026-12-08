@@ -1,0 +1,35 @@
+# A product: Insight note: reports rise after training.
+# Invented for exercises: no real organisation, person, incident or indicator.
+schema = "publish-product/1"
+template_id = "tpl.insight-note"
+template_version = 1
+title = "Insight note: reports rise after training"
+audience = "role.executive-reader"
+by = "role.analyst"
+date = "2026-01-05"
+
+[[sections]]
+name = "Insight"
+
+[[sections.statements]]
+kind = "judgement"
+text = "Staff report more messages in the weeks after a training session."
+confidence = "moderate"
+rests_on = [3]
+
+[[sections]]
+name = "Why it matters"
+
+[[sections.statements]]
+kind = "judgement"
+text = "More reports mean earlier warning."
+confidence = "moderate"
+rests_on = [3]
+
+[[sections]]
+name = "Evidence"
+
+[[sections.statements]]
+kind = "fact"
+text = "Reports doubled in the two weeks after the session."
+basis = ["hunt:HNT-0002"]

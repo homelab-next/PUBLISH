@@ -1,0 +1,89 @@
+{
+ "audience": "role.all-staff",
+ "by": "role.analyst",
+ "by_model": false,
+ "content_hash": "05d4f0ab4d0ea3202d80ce2a65f44fa324b9207752e92f8d9204db60e24cee96",
+ "created": "2026-02-02",
+ "date": "2026-02-03",
+ "defaults": [
+  "by_model: false (default)",
+  "created: 2026-02-02 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "PRD-0011",
+ "marking": "TLP:GREEN",
+ "reference_checks": [
+  {
+   "catalogue": {
+    "content_sha256": "0caec10855981c8e6e7e390ba7d5023792dce209a866f1475c8ebf546255cb52",
+    "library": "clear",
+    "version": "0.1.0"
+   },
+   "checked": true,
+   "item_sha256": "1d14754020383265fce4381735ee0bde44e0930adb96835e0b3ac0231f65294b",
+   "reason": null,
+   "ref": "clear:INC-0001"
+  },
+  {
+   "catalogue": {
+    "content_sha256": "56ec26f383a8126c175f85eb01147979c6609d7d28df1731d34d728be1ef5337",
+    "library": "learn",
+    "version": "0.1.0"
+   },
+   "checked": true,
+   "item_sha256": "280122e757586b19fdb6eb9d69f3cee8908162306f0046f9336ac7684848d1df",
+   "reason": null,
+   "ref": "learn:LSN-0001"
+  }
+ ],
+ "replaces": null,
+ "schema": "publish-product/1",
+ "sections": [
+  {
+   "name": "What happened",
+   "statements": [
+    {
+     "basis": [
+      "clear:INC-0001"
+     ],
+     "confidence": null,
+     "kind": "fact",
+     "rests_on": null,
+     "text": "A message reached the wrong team."
+    }
+   ]
+  },
+  {
+   "name": "What worked",
+   "statements": [
+    {
+     "basis": [
+      "learn:LSN-0001"
+     ],
+     "confidence": null,
+     "kind": "fact",
+     "rests_on": null,
+     "text": "The service desk closed it within a day."
+    }
+   ]
+  },
+  {
+   "name": "What to change",
+   "statements": [
+    {
+     "basis": null,
+     "confidence": "moderate",
+     "kind": "judgement",
+     "rests_on": [
+      1,
+      2
+     ],
+     "text": "Mailbox names should not look alike."
+    }
+   ]
+  }
+ ],
+ "template_id": "tpl.lessons-writeup",
+ "template_version": 1,
+ "title": "Lessons write-up: the mailbox mix-up"
+}

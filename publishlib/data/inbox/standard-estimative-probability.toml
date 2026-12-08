@@ -1,0 +1,35 @@
+# A standard: Words of estimative probability.
+# Invented for exercises: no real organisation, person, incident or indicator.
+schema = "publish-standard/1"
+id = "std.estimative-probability"
+version = 1
+title = "Words of estimative probability"
+usage = "Use the word, not a number of your own, when a judgement says how likely something is. The band is what the word means in this library."
+
+[[levels]]
+label = "almost no chance"
+definition = "Between 1 and 5 percent."
+
+[[levels]]
+label = "very unlikely"
+definition = "Between 5 and 20 percent."
+
+[[levels]]
+label = "unlikely"
+definition = "Between 20 and 45 percent."
+
+[[levels]]
+label = "roughly even chance"
+definition = "Between 45 and 55 percent."
+
+[[levels]]
+label = "likely"
+definition = "Between 55 and 80 percent."
+
+[[levels]]
+label = "very likely"
+definition = "Between 80 and 95 percent."
+
+[[levels]]
+label = "almost certain"
+definition = "Between 95 and 99 percent."

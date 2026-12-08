@@ -1,0 +1,10 @@
+{
+ "by": "A. Lead",
+ "date": "2026-01-03",
+ "decision": "approve",
+ "id": "DEC-0001",
+ "reason": null,
+ "schema": "publish-decision/1",
+ "target": "std.analytic-confidence@1",
+ "target_sha256": "b32d245561dcb9eba5511ff84f22488a8c44c1a16f79e97ffb60bff0f29cd015"
+}

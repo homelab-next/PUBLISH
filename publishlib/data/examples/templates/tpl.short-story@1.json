@@ -1,0 +1,49 @@
+{
+ "audience": "role.all-staff",
+ "content_hash": "89b381e2b492156bb9edfc7325d740ce86002834f35d85aee8e5e496d4f34c2c",
+ "created": "2026-01-02",
+ "defaults": [
+  "created: 2026-01-02 (default, the date of the add)",
+  "references: not checked (no catalogue for publish)"
+ ],
+ "family": "story",
+ "gap_notes": [],
+ "id": "tpl.short-story",
+ "marking": "TLP:CLEAR",
+ "reference_checks": [
+  {
+   "catalogue": null,
+   "checked": false,
+   "item_sha256": null,
+   "reason": "no catalogue for publish",
+   "ref": "publish:std.analytic-confidence"
+  }
+ ],
+ "replaces": null,
+ "schema": "publish-template/1",
+ "sections": [
+  {
+   "description": "What happened, told plainly.",
+   "inputs": [],
+   "name": "The story",
+   "required": true
+  },
+  {
+   "description": "What a reader should remember.",
+   "inputs": [],
+   "name": "The point",
+   "required": true
+  },
+  {
+   "description": "Where it came from.",
+   "inputs": [],
+   "name": "Source",
+   "required": false
+  }
+ ],
+ "standards": [
+  "publish:std.analytic-confidence"
+ ],
+ "title": "Short story",
+ "version": 1
+}

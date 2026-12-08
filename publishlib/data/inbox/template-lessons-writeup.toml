@@ -1,0 +1,34 @@
+# A product format: Lessons write-up.
+# Invented for exercises: no real organisation, person, incident or indicator.
+schema = "publish-template/1"
+id = "tpl.lessons-writeup"
+version = 1
+family = "longform"
+title = "Lessons write-up"
+audience = "role.all-staff"
+marking = "TLP:GREEN"
+standards = ["publish:std.analytic-confidence"]
+
+[[sections]]
+name = "What happened"
+required = true
+description = "The short story of the event."
+inputs = []
+
+[[sections]]
+name = "What worked"
+required = true
+description = "What to keep doing."
+inputs = []
+
+[[sections]]
+name = "What to change"
+required = true
+description = "What to do differently."
+inputs = ["learn:lesson"]
+
+[[sections]]
+name = "Owners"
+required = false
+description = "Who takes each change, as roles."
+inputs = []

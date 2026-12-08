@@ -1,0 +1,41 @@
+{
+ "content_hash": "caebe9f48ad361a3cf6f4cbae75a94ba8322e092c5563dd1a7a3b9273bcc19b3",
+ "created": "2026-01-02",
+ "defaults": [
+  "created: 2026-01-02 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "std.source-reliability",
+ "levels": [
+  {
+   "definition": "No doubt about the source: it has always been right.",
+   "label": "reliable"
+  },
+  {
+   "definition": "A few doubts: it has mostly been right.",
+   "label": "usually reliable"
+  },
+  {
+   "definition": "Some doubts: it has been right about half of the time.",
+   "label": "fairly reliable"
+  },
+  {
+   "definition": "Significant doubts: it is often wrong.",
+   "label": "not usually reliable"
+  },
+  {
+   "definition": "No confidence: it is nearly always wrong.",
+   "label": "unreliable"
+  },
+  {
+   "definition": "There is no basis for judging the source.",
+   "label": "cannot be judged"
+  }
+ ],
+ "reference_checks": [],
+ "replaces": null,
+ "schema": "publish-standard/1",
+ "title": "Source reliability",
+ "usage": "Say how far a source has been right before. It describes the source, not the single report it gave.",
+ "version": 1
+}

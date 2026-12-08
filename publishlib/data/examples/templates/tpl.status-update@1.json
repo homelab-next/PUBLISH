@@ -1,0 +1,60 @@
+{
+ "audience": "role.operations-lead",
+ "content_hash": "b097f698d779b9a34291ff3b1febbaca2119cdf0da3d70eb4414f3c493bbc7e0",
+ "created": "2026-01-02",
+ "defaults": [
+  "created: 2026-01-02 (default, the date of the add)",
+  "references: not checked (no catalogue for publish)"
+ ],
+ "family": "update",
+ "gap_notes": [],
+ "id": "tpl.status-update",
+ "marking": "TLP:GREEN",
+ "reference_checks": [
+  {
+   "catalogue": null,
+   "checked": false,
+   "item_sha256": null,
+   "reason": "no catalogue for publish",
+   "ref": "publish:std.analytic-confidence"
+  }
+ ],
+ "replaces": null,
+ "schema": "publish-template/1",
+ "sections": [
+  {
+   "description": "Where things stand, in a few lines.",
+   "inputs": [
+    "hunt:finding",
+    "clear:incident"
+   ],
+   "name": "Summary",
+   "required": true
+  },
+  {
+   "description": "What was done since the last update.",
+   "inputs": [
+    "harden:outcome"
+   ],
+   "name": "What changed",
+   "required": true
+  },
+  {
+   "description": "What could go wrong and what is still open.",
+   "inputs": [],
+   "name": "Risks and open points",
+   "required": true
+  },
+  {
+   "description": "What happens next.",
+   "inputs": [],
+   "name": "Next steps",
+   "required": false
+  }
+ ],
+ "standards": [
+  "publish:std.analytic-confidence"
+ ],
+ "title": "Status update",
+ "version": 1
+}

@@ -1,0 +1,24 @@
+title = "A fact with no basis, a judgement with no confidence word and no support, a missing kind and a missing section"
+
+[[step]]
+run = ["add", "@tpl.json", "@std.json", "@prd.json", "--date", "2026-01-05"]
+exit = 0
+
+[[step]]
+run = ["approve", "PRD-0001", "--by", "A. Lead", "--date", "2026-01-06"]
+exit = 0
+
+[[step]]
+run = ["check", "PRD-0001"]
+exit = 0
+contains = ["fact in section 'Summary' statement 1 has no basis", "judgement in section 'Summary' statement 2 has no confidence word", "judgement in section 'Summary' statement 3 rests on nothing", "statement in section 'Summary' statement 4 has kind missing, read as judgement", "required section 'Detail' is missing or empty"]
+absent = ["product is not approved-stated"]
+
+[[step]]
+run = ["gaps"]
+exit = 0
+contains = ["statement 1: fact has no basis"]
+
+[expect.states]
+"PRD-0001" = "approved-stated"
+

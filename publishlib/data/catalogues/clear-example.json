@@ -1,0 +1,18 @@
+{
+ "content_sha256": "0caec10855981c8e6e7e390ba7d5023792dce209a866f1475c8ebf546255cb52",
+ "items": [
+  {
+   "id": "INC-0001",
+   "kind": "example",
+   "sections": [],
+   "sha256": "1d14754020383265fce4381735ee0bde44e0930adb96835e0b3ac0231f65294b",
+   "state": "draft",
+   "status": "drafted",
+   "title": "Invented INC-0001"
+  }
+ ],
+ "library": "clear",
+ "schema": "library-catalogue/1",
+ "version": "0.1.0",
+ "vocab": {}
+}

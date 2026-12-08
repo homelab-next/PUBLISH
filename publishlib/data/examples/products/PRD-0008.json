@@ -1,0 +1,77 @@
+{
+ "audience": "role.all-staff",
+ "by": "role.analyst",
+ "by_model": false,
+ "content_hash": "e0a17ae382dc5dd7fe48830747ba8eee927ce2ba7883c2c61851c2016b405d31",
+ "created": "2026-02-02",
+ "date": "2026-02-02",
+ "defaults": [
+  "by_model: false (default)",
+  "created: 2026-02-02 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "PRD-0008",
+ "marking": "TLP:GREEN",
+ "reference_checks": [
+  {
+   "catalogue": {
+    "content_sha256": "56ec26f383a8126c175f85eb01147979c6609d7d28df1731d34d728be1ef5337",
+    "library": "learn",
+    "version": "0.1.0"
+   },
+   "checked": true,
+   "item_sha256": "280122e757586b19fdb6eb9d69f3cee8908162306f0046f9336ac7684848d1df",
+   "reason": null,
+   "ref": "learn:LSN-0001"
+  }
+ ],
+ "replaces": "PRD-0007",
+ "schema": "publish-product/1",
+ "sections": [
+  {
+   "name": "Headline",
+   "statements": [
+    {
+     "basis": [
+      "learn:LSN-0001"
+     ],
+     "confidence": null,
+     "kind": "fact",
+     "rests_on": null,
+     "text": "One minor incident this month."
+    }
+   ]
+  },
+  {
+   "name": "Detail",
+   "statements": [
+    {
+     "basis": [
+      "learn:LSN-0001"
+     ],
+     "confidence": null,
+     "kind": "fact",
+     "rests_on": null,
+     "text": "A mailbox mix-up was found and closed within a day."
+    }
+   ]
+  },
+  {
+   "name": "Credit",
+   "statements": [
+    {
+     "basis": [
+      "learn:LSN-0001"
+     ],
+     "confidence": null,
+     "kind": "fact",
+     "rests_on": null,
+     "text": "The service desk role closed it."
+    }
+   ]
+  }
+ ],
+ "template_id": "tpl.highlight-card",
+ "template_version": 2,
+ "title": "Highlight: quiet month (corrected)"
+}

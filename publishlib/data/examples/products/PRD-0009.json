@@ -1,0 +1,61 @@
+{
+ "audience": "role.all-staff",
+ "by": "role.analyst",
+ "by_model": false,
+ "content_hash": "809482eec3c04a5bf4fec23109153f973e8b755b894a223717261cb51ffda12e",
+ "created": "2026-02-02",
+ "date": "2026-01-08",
+ "defaults": [
+  "by_model: false (default)",
+  "created: 2026-02-02 (default, the date of the add)"
+ ],
+ "gap_notes": [
+  "names no item of the learn catalogue"
+ ],
+ "id": "PRD-0009",
+ "marking": "TLP:CLEAR",
+ "reference_checks": [
+  {
+   "catalogue": null,
+   "checked": false,
+   "item_sha256": null,
+   "reason": "names no item of the learn catalogue",
+   "ref": "learn:LSN-0099"
+  }
+ ],
+ "replaces": null,
+ "schema": "publish-product/1",
+ "sections": [
+  {
+   "name": "The story",
+   "statements": [
+    {
+     "basis": [
+      "learn:LSN-0099"
+     ],
+     "confidence": null,
+     "kind": "fact",
+     "rests_on": null,
+     "text": "A visitor walked in behind a staff member."
+    }
+   ]
+  },
+  {
+   "name": "The point",
+   "statements": [
+    {
+     "basis": null,
+     "confidence": "low",
+     "kind": "judgement",
+     "rests_on": [
+      1
+     ],
+     "text": "Doors should be checked."
+    }
+   ]
+  }
+ ],
+ "template_id": "tpl.short-story",
+ "template_version": 1,
+ "title": "Short story: the unlocked door (rejected)"
+}

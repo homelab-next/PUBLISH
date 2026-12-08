@@ -1,0 +1,26 @@
+# A product: Highlight: quiet month.
+# Invented for exercises: no real organisation, person, incident or indicator.
+schema = "publish-product/1"
+template_id = "tpl.highlight-card"
+template_version = 1
+title = "Highlight: quiet month"
+audience = "role.all-staff"
+by = "role.analyst"
+date = "2026-01-05"
+marking = "TLP:CLEAR"
+
+[[sections]]
+name = "Headline"
+
+[[sections.statements]]
+kind = "fact"
+text = "No incidents this month."
+basis = ["learn:LSN-0001"]
+
+[[sections]]
+name = "Detail"
+
+[[sections.statements]]
+kind = "fact"
+text = "The month ended with no reports of misuse."
+basis = ["learn:LSN-0001"]

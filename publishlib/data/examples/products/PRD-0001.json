@@ -1,0 +1,98 @@
+{
+ "audience": "role.operations-lead",
+ "by": "role.analyst",
+ "by_model": false,
+ "content_hash": "14df15bef9b8359171b2449158ce0c68b4177d10ac3d4a6fda27ec0a5c9d36fc",
+ "created": "2026-01-05",
+ "date": "2026-01-05",
+ "defaults": [
+  "by_model: false (default)",
+  "created: 2026-01-05 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "PRD-0001",
+ "marking": "TLP:AMBER",
+ "reference_checks": [
+  {
+   "catalogue": {
+    "content_sha256": "b3215e2df55945877359f87ca65614fd7d29ec187eb49922a081d0cb15be6274",
+    "library": "hunt",
+    "version": "0.1.0"
+   },
+   "checked": true,
+   "item_sha256": "47b317d0cb7277c38fe8b4af7cf54cdeaeaa3059b85edf34d2d8886fe2c49875",
+   "reason": null,
+   "ref": "hunt:HNT-0001"
+  },
+  {
+   "catalogue": {
+    "content_sha256": "0caec10855981c8e6e7e390ba7d5023792dce209a866f1475c8ebf546255cb52",
+    "library": "clear",
+    "version": "0.1.0"
+   },
+   "checked": true,
+   "item_sha256": "1d14754020383265fce4381735ee0bde44e0930adb96835e0b3ac0231f65294b",
+   "reason": null,
+   "ref": "clear:INC-0001"
+  }
+ ],
+ "replaces": null,
+ "schema": "publish-product/1",
+ "sections": [
+  {
+   "name": "Summary",
+   "statements": [
+    {
+     "basis": [
+      "hunt:HNT-0001"
+     ],
+     "confidence": null,
+     "kind": "fact",
+     "rests_on": null,
+     "text": "Two hunts finished this week and neither found misuse of the pilot accounts."
+    },
+    {
+     "basis": null,
+     "confidence": "moderate",
+     "kind": "judgement",
+     "rests_on": [
+      1
+     ],
+     "text": "The pilot accounts are probably not being misused."
+    }
+   ]
+  },
+  {
+   "name": "What changed",
+   "statements": [
+    {
+     "basis": [
+      "clear:INC-0001"
+     ],
+     "confidence": null,
+     "kind": "fact",
+     "rests_on": null,
+     "text": "The incident review for the pilot accounts was closed."
+    }
+   ]
+  },
+  {
+   "name": "Risks and open points",
+   "statements": [
+    {
+     "basis": null,
+     "confidence": "low",
+     "kind": "judgement",
+     "rests_on": [
+      2,
+      3
+     ],
+     "text": "The pilot group may be too small to show the effect of the change."
+    }
+   ]
+  }
+ ],
+ "template_id": "tpl.status-update",
+ "template_version": 1,
+ "title": "Weekly status: sign-in hardening pilot"
+}
