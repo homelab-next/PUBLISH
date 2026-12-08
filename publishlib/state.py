@@ -73,8 +73,7 @@ def derive(store):
         targets = _targets(store, record)
         if named in (record.rid, record.id) and not targets:
             d.notes.append(f"{record.rid} names itself in replaces")
-        elif not targets:
-            d.notes.append(f"{record.rid} replaces {text.safe_id(named)}, which is not stored")
+        # a replaces that names a record that is not stored is a gap (family ruling 4), said by `gaps`, not a note here
         for target in targets:
             if target.rid != record.rid:
                 d.replaced_by.setdefault(target.rid, []).append(record.rid)
