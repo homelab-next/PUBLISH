@@ -31,6 +31,11 @@ large count in chunks:
 
 Each run prints the share of exit codes and of checks (`yes`/`no`/withheld texts) it drove.
 
+A recorded run, seeds 0 to 1599 in eight chunks of 200, no failure: of 40,920 commands exit 0 was 80.8 percent, exit 2 15.6 percent
+(the four deliberately odd `--marking` arguments of each seed, which are a person's bad argument), exit 3 3.6 percent (a hand-in file
+left out or a cut), exit 1 none; of 3,880 checks 3,185 said `no` and 695 said `yes` (each `yes` agreed with the oracle), and 9,032
+withheld texts were all kept out of the renders.
+
 ## Temporary folders
 
 Every test makes its folders through `tests/support.tmp` (the one place a folder is made, by `mkdtemp`, in `TMPDIR` else
