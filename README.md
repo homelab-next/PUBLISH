@@ -2,6 +2,96 @@
 
 PUBLISH: Products, Updates, Briefs, Longforms, Insights, Stories, Highlights.
 
-**Status: design only.** Nothing is built yet. `docs/design.md` is the design for the first slices and `docs/decisions.md` the decisions it rests on. `docs/outline.md` is a first draft for the owner to review: what this library is for, what it owns, its records, its boundaries with the sibling libraries and a staged build plan. Like the other libraries it will produce plans and records only and will take no action.
+**PUBLISH sends nothing and releases nothing.** It holds product formats and analytic standards, checks a product somebody filled in
+against them, and prints it. It contacts no system and writes only its own records under `--data DIR`. `releasable: yes` is a
+check of form and of a stated approval, not a check of truth; `approved-stated` is a claim written in a file, not an
+authenticated record; the host (CASE, a person) keeps the release gate. Usable for exercises only: it has not been reviewed by a
+person.
 
-Licence: Apache-2.0.
+- **Built:** records `publish-template/1`, `publish-standard/1`, `publish-product/1`, `publish-feedback/1`, `publish-decision/1`;
+  `template` and `draft` forms; `add` (TOML or JSON as hostile input); `approve` and `reject` (stated); THE CHECK (`check`, derived on
+  every read and never stored); `render` (markdown or text); `feedback` records and `export --for asq|learn`; `get`, `list`, `gaps`,
+  `catalogue`, `describe`; reference checks against `--catalogue` snapshots; the read-only MCP server; the private overlay; shipped
+  invented examples made by running the library; scenarios; a seeded fuzz.
+- **Not built:** the independent checker (`publishlib/lint.py` is another author's work; the hook `publishlib/checkhook.py` says
+  nothing until it is wired in), authenticated decisions, sending, distribution, audience management beyond a role name, a web
+  interface, automatic staleness handling, `review-due` and `lapsed` flags.
+
+Python 3.11 or later, standard library only. Licence: Apache-2.0. Design: `docs/design.md` (the decisions in `docs/decisions.md`
+override it); what was settled while building: `docs/notes.md`.
+
+## The check
+
+`publish check PRD-NNNN` says `releasable: yes` or `no` and EVERY reason, in the design's words:
+
+```sh
+publish check PRD-0001 --marking hunt:HNT-0001=TLP:AMBER --marking clear:INC-0001=TLP:GREEN
+publish check PRD-0001                       # no marking supplied for its inputs: not releasable until a person gives them
+publish check PRD-0002 --json
+publish check PRD-0004 --marking hunt:HNT-0001=TLP:AMBER --marking hunt:HNT-0002=TLP:GREEN
+```
+
+A product is not releasable when: a required section of its template is missing or empty; a fact has no basis; a judgement has no
+confidence word of the standard, or rests on nothing, on itself or on a statement that does not exist; a statement has no `kind`
+(read as a judgement with a gap); the marking is missing or weaker than the strictest input marking (`TLP:CLEAR` < `TLP:GREEN` <
+`TLP:AMBER` < `TLP:AMBER+STRICT` < `TLP:RED`; a word that is not one of them is read as `TLP:RED`); an input has no marking
+supplied; a statement is `suggested` (model-drafted, not taken by a person in a new product); or the product is not
+`approved-stated`. Inputs are the `<token>:<id>` references in the basis of facts; their markings come from `--marking
+<token>:<id>=WORD` and the private overlay (the stricter of the two).
+
+## Commands
+
+```sh
+publish describe --json
+publish catalogue --json
+publish list --kind product
+publish list --state approved-stated
+publish get PRD-0001
+publish get PRD-0001 --section statements
+publish gaps
+publish template product
+publish draft --template tpl.status-update
+publish render PRD-0001 --format text --marking hunt:HNT-0001=TLP:AMBER --marking clear:INC-0001=TLP:GREEN
+publish render PRD-0002 --format markdown
+publish export --for asq --as-of 2026-12-01
+publish export --for learn
+publish add publishlib/data/inbox/product-weekly-status.toml --date 2026-01-02
+publish approve PRD-0002 --by "B. Reviewer" --date 2026-03-12
+publish reject PRD-0002 --by "B. Reviewer" --date 2026-03-12 --reason "The basis is too thin."
+publish scenarios
+publish get PRD-9999                         # exit 2: unknown ID
+```
+
+Without `--data` the commands read the shipped invented examples, and `add`, `approve` and `reject` are a dry run: they say what
+they would store and write nothing. With `--data DIR` (the folder must exist) they store records there, once and whole, never over
+another. `--context DIR` (or the environment variable FAMILY_PRIVATE_DIR) names the private folder; only its `publish/` subfolder is
+read, to add caution (see `docs/context.md`). Every command takes `--json` and then prints one `library-answer/1` (the shared
+contract is `docs/contract.md`).
+
+Exit codes: 0 done; 3 served with something left out, cut, stale or odd; 1 refused; 2 an argument or input it does not know or cannot
+read. A gap alone is exit 0; `releasable: no` is an answer, so exit 0.
+
+### Rendering
+
+`publish render` prints the marking first and last, facts and judgements visibly distinct (a fact with its basis; a judgement with
+its confidence and the statements it rests on), suggested text labelled `[SUGGESTED]`, and every text through the danger screen
+(`[withheld: <class>]`). A product that is not releasable is printed only with a first line `NOT RELEASABLE: <every reason>`; its
+marking is then the second line. Nothing is written or sent, and the same records give the same bytes.
+
+### The MCP server
+
+`python3 -m publishlib.mcp [--data DIR]` is a read-only stdio server with seven tools: `publish_describe`, `publish_get`,
+`publish_list`, `publish_find`, `publish_gaps`, `publish_check` and `publish_render`. No tool records anything or takes a person's
+name; the private folder comes from the server's environment.
+
+### Records
+
+A change to a record is a NEW record naming the old one in `replaces`. Templates and standards are written as
+`<id>@<version>` (the highest live, earlier ones `superseded`); products are `PRD-NNNN`; feedback `FBK-NNNN`; decisions `DEC-NNNN`
+bound to the hash of the record they decide. State (`draft`, `approved-stated`, `rejected-stated`, `superseded`), trust and the
+check are derived on every read; no record stores them.
+
+Shipped examples (`publishlib/data/examples`) are made by running the library (`python3 -m tests.make_examples`) and compared byte
+for byte by a test; the hand-in files are in `publishlib/data/inbox`. Everything in them is invented.
+
+Tests: `python3 -m unittest discover -t . -s tests`; see `docs/testing.md`.

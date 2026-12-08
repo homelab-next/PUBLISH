@@ -111,4 +111,5 @@ def run(f, template, words, state, supplied):
             reasons.append(f"statement {where} is suggested (model-drafted, not taken by a person)")
     if state != "approved-stated":
         reasons.append("product is not approved-stated")
+    out.reasons = list(dict.fromkeys(reasons))     # a reason is said once, in the order it was found
     return out
