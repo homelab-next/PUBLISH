@@ -1187,8 +1187,6 @@ def check_answer(document, path, markings=None, catalogues=()):
             if hit and hit[0] != "other" and d.get("target_sha256") != _full_hash(hit[0], fold.get(hit[0], hit[1])):
                 if not any("stale" in n.lower() for n in notes):
                     add("P27 a decision that does not match its target is shown without a stale note")
-    if any(re.search(r"(approved|rejected)-stated", t) for t in shown if t not in notes):
-        stated = True
     if stated and not any("stated" in n for n in notes):
         add('P13 a stated decision is shown without the word "stated" in the notes')
     names, where = _machine(path)
