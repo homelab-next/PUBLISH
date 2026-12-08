@@ -24,7 +24,6 @@ import hashlib
 import json
 import os
 import re
-import socket
 import sys
 import tempfile
 import unicodedata
@@ -699,8 +698,8 @@ def _check_refrows(rep, file, rec, held, snaps):
     seen, unknown = set(), set()
     for i, row in enumerate(rows):
         where = f"{file} reference_checks[{i}]"
-        if not (isinstance(row, dict) and _isstr(row.get("ref")) and REF.match(row["ref"])
-                and isinstance(row.get("checked"), bool) and (row.get("item_sha256") is None or _hex(row["item_sha256"]))):
+        if not (isinstance(row, dict) and _isstr(row.get("ref")) and REF.match(row["ref"]) and "item_sha256" in row
+                and isinstance(row.get("checked"), bool) and (row["item_sha256"] is None or _hex(row["item_sha256"]))):
             rep.hard("SCHEMA", where, "a row is not {ref, checked, item_sha256}")
             continue
         for k in row:
@@ -1092,7 +1091,8 @@ def _dicts(value, ctx=None):
 def _machine(folder):
     names = set()
     try:
-        names = {x for x in (getpass.getuser(), socket.gethostname()) if len(x) >= 4}
+        host = os.uname().nodename if hasattr(os, "uname") else ""
+        names = {x for x in (getpass.getuser(), host) if len(x) >= 4}
     except (OSError, KeyError, ImportError):
         pass
     where = {os.path.abspath(folder), str(folder), os.path.dirname(os.path.abspath(folder)), os.getcwd(),
