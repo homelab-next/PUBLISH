@@ -18,7 +18,7 @@ class CheckCommand(unittest.TestCase):
         self.assertIn("releasable: yes", found["data"]["text"])
         code, found, _ = f.run("check", "PRD-0001")
         self.assertEqual(found["data"]["releasable"], "no")
-        self.assertEqual(found["data"]["reasons"], [f"input {REF} has no marking supplied", f"input {OTHER} has no marking supplied"])
+        self.assertEqual(found["data"]["reasons"], sorted([f"input {REF} has no marking supplied", f"input {OTHER} has no marking supplied"]))
 
     def test_every_reason_of_the_table_comes_through_the_command(self):
         f = Folder(self)
@@ -78,7 +78,7 @@ class CheckCommand(unittest.TestCase):
         f = Folder(self)
         f.add(product())
         found = f.run("check", "PRD-0001", *MARKS)[1]
-        self.assertIn("the template is not stored, so its required sections cannot be checked", found["data"]["reasons"])
+        self.assertIn("template 'tpl.status-update@1' is not stored, so its required sections cannot be checked", found["data"]["reasons"])
         gaps = f.run("gaps")[1]["data"]["items"]
         self.assertTrue(any("names template tpl.status-update@1, which is not stored" in g for row in gaps for g in row["gaps"]))
 
@@ -135,9 +135,8 @@ class Render(unittest.TestCase):
     def test_a_product_that_is_not_releasable_begins_with_not_releasable_and_every_reason(self):
         f = Folder(self).base(approve=False)
         lines, found = self.lines(f, "--format", "text")
-        self.assertTrue(lines[0].startswith("NOT RELEASABLE: "))
-        self.assertEqual(lines[0], "NOT RELEASABLE: " + "; ".join(found["data"]["reasons"]))
-        self.assertEqual(lines[1], "TLP:AMBER")
+        self.assertEqual(lines[0], "TLP:AMBER")            # R7: the marking is line 1; NOT RELEASABLE is the first line after it
+        self.assertEqual(lines[1], "NOT RELEASABLE: " + "; ".join(found["data"]["reasons"]))
         self.assertEqual(lines[-2], "TLP:AMBER")
         self.assertGreaterEqual(len(found["data"]["reasons"]), 3)
 
@@ -146,7 +145,7 @@ class Render(unittest.TestCase):
         f.add(template(), product(by_model=True))
         text = self.lines(f, "--format", "text", *MARKS)[1]["data"]["text"]
         self.assertEqual(text.count("[SUGGESTED] "), 3)
-        self.assertTrue(text.startswith("NOT RELEASABLE: "))
+        self.assertEqual(text.split("\n")[1][:16], "NOT RELEASABLE: ")
 
     def test_the_same_records_give_the_same_bytes(self):
         a, b = Folder(self).base(), Folder(self).base()

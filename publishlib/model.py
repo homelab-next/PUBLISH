@@ -100,7 +100,7 @@ GAP = {
     "no_template": "product names no template",
     "no_product": "feedback names no product",
     "kind_unknown": "statement kind not in the known list, read as judgement",
-    "bare_hash": "a basis entry is a hash with no locator, so it is no basis",
+    "bad_basis": "a basis entry is not a <token>:<id> reference or a hash with a locator, left out",
     "bad_question": "question is not of the form asq:ASQ-NNNN",
 }
 DEFAULT_ROWS = {

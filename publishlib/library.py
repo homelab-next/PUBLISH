@@ -111,6 +111,8 @@ class Library:
             if ref not in refs:
                 notes.append(f"a marking was given for {text.safe_id(ref)}, which is no input of {product.rid}: it is not used")
         for ref, words in arguments.items():
+            if not words:
+                notes.append(f"the marking word for {text.safe_id(ref)} is blank: no marking is supplied for it")
             for word in words:
                 if not marks.known(word):
                     notes.append(f"the marking word for {text.safe_id(ref)} is not a marking: it is read as TLP:RED")

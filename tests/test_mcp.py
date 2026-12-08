@@ -46,7 +46,7 @@ class Tools(unittest.TestCase):
         found = call(self.server, "publish_render", {"id": "PRD-0001", "format": "text", "markings": MARKS[1::2]})
         self.assertTrue(found["content"][0]["text"].startswith("TLP:AMBER\n"))
         found = call(self.server, "publish_render", {"id": "PRD-0001"})
-        self.assertTrue(found["content"][0]["text"].startswith("NOT RELEASABLE: "))
+        self.assertEqual(found["content"][0]["text"].split("\n")[1][:16], "NOT RELEASABLE: ")
 
     def test_bad_arguments_are_errors_not_crashes(self):
         for name, args in (("publish_get", {}), ("publish_get", {"id": 5}), ("publish_get", {"id": "x", "by": "me"}),

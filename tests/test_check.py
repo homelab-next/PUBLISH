@@ -165,14 +165,14 @@ class Table(unittest.TestCase):
 
     def test_every_input_with_no_marking_is_a_reason_and_none_is_read_as_weak(self):
         found = run(product(), supplied={})
-        self.assertEqual(found.reasons, [f"input {REF} has no marking supplied", "input clear:INC-0002 has no marking supplied"])
+        self.assertEqual(found.reasons, ["input clear:INC-0002 has no marking supplied", f"input {REF} has no marking supplied"])
 
     def test_the_floor_is_not_judged_while_an_input_has_no_marking(self):
         f = product()
         f["marking"] = "TLP:CLEAR"
         found = run(f, supplied={REF: "TLP:AMBER"})
-        self.assertEqual(found.reasons, ["input clear:INC-0002 has no marking supplied",
-                                         "marking TLP:CLEAR is weaker than the strictest input marking TLP:AMBER"])
+        self.assertEqual(found.reasons, ["marking TLP:CLEAR is weaker than the strictest input marking TLP:AMBER",
+                                         "input clear:INC-0002 has no marking supplied"])
 
     def test_a_suggested_statement(self):
         f = product()
@@ -190,7 +190,7 @@ class Table(unittest.TestCase):
     def test_a_template_that_is_not_stored_is_a_reason(self):
         found = run(product(), template=None)
         self.assertFalse(found.releasable)
-        self.assertEqual(found.reasons, ["the template is not stored, so its required sections cannot be checked"])
+        self.assertEqual(found.reasons, ["template 'None@None' is not stored, so its required sections cannot be checked"])
 
     def test_every_reason_is_given_in_one_order(self):
         f = product()
@@ -199,9 +199,9 @@ class Table(unittest.TestCase):
         f["sections"][0]["statements"][0]["basis"] = None
         found = run(f, state="draft")
         self.assertEqual(found.reasons, [
-            "marking is missing",
             "required section 'Detail' is missing or empty",
             "fact in section 'Summary' statement 1 has no basis",
+            "marking is missing",
             "product is not approved-stated"])
         self.assertEqual(run(copy.deepcopy(f), state="draft").reasons, found.reasons)
 

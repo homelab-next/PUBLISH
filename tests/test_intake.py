@@ -140,7 +140,8 @@ class Defaults(unittest.TestCase):
 
     def test_a_hash_with_a_locator_is_a_basis_and_a_bare_hash_is_not(self):
         self.assertEqual(norm.basis_kind("a" * 64 + "#page 2"), "hash")
-        self.assertEqual(norm.basis_kind("a" * 64), "bare-hash")
+        self.assertEqual(norm.basis_kind("a" * 64), "bad")
+        self.assertEqual(norm.basis_kind("sha256:" + "a" * 64 + "#row 4"), "bad")
         self.assertEqual(norm.basis_kind("hunt:HNT-0001"), "ref")
         self.assertEqual(norm.basis_kind("a note"), "bad")
         self.assertEqual(norm.basis_kind(3), "bad")
@@ -276,8 +277,7 @@ class References(unittest.TestCase):
         snap = write(f.inbox, "hunt.json", self.snapshot(["HNT-0001", "HNT-0002"]))
         doc = product(sections=[{"name": "Summary", "statements": [
             statement("fact", "a", basis=["hunt:HNT-0001"]), statement("fact", "b", basis=["hunt:HNT-9999"]),
-            statement("fact", "c", basis=["clear:INC-0001"]), statement("fact", "d", basis=["hunt:HNT-0001 and HNT-0002"]),
-            statement("fact", "e", basis=["a note"])]}])
+            statement("fact", "c", basis=["clear:INC-0001"]), statement("fact", "e", basis=["a note"])]}])
         code, found, _ = f.run("add", f.file(doc), "--catalogue", snap, "--date", "2026-01-05")
         got = stored(f, "products", "PRD-0001.json")
         rows = {r["ref"]: r for r in got["reference_checks"]}
@@ -286,8 +286,10 @@ class References(unittest.TestCase):
         self.assertFalse(rows["hunt:HNT-9999"]["checked"])
         self.assertIn("names no item of the hunt catalogue", got["gap_notes"])
         self.assertIn("references: not checked (no catalogue for clear)", got["defaults"])
-        self.assertIn("names 2 items of the hunt catalogue: a person must choose", got["gap_notes"])
-        self.assertIn("references: not checked (an entry is not of the form <token>:<id>)", got["defaults"])
+        code, found, _ = f.run("add", f.file(template(standards=["hunt:HNT-0001 and HNT-0002"])), "--catalogue", snap, "--date", "2026-01-05")
+        self.assertIn("names 2 items of the hunt catalogue: a person must choose",
+                      stored(f, "templates", "tpl.status-update@1.json")["gap_notes"])
+        self.assertNotIn("a note", json.dumps(got["sections"]))                    # left out, not stored (R5)
         self.assertNotIn("computed", json.dumps(got))
 
     def test_without_a_snapshot_nothing_is_checked_and_staleness_is_not_known(self):

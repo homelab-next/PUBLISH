@@ -554,7 +554,7 @@ def derive_check(path, product_id, markings=None, catalogues=()):
     prod = fold.get("product", product_id)
     if prod is None:
         return {"releasable": False, "reasons": [f"product '{fold_line(str(product_id))}' is not stored"]}
-    reasons = _reasons(fold, product_id, prod, markings or {}, _states(fold))
+    reasons = list(dict.fromkeys(_reasons(fold, product_id, prod, markings or {}, _states(fold))))   # each reason once
     return {"releasable": not reasons, "reasons": reasons}
 
 
@@ -1242,6 +1242,25 @@ def check_answer(document, path, markings=None, catalogues=()):
     return sorted(set(problems))
 
 
+def reasons_match(shown, derived):
+    """Which of the `shown` reasons and which of the `derived` ones answer one another: {"shown": [...], "derived": [...]}.
+    A reason is the same text, or the same text but for a name the danger screen withheld, which is shown as the
+    placeholder `[withheld: <class>]` (the patterns are not stored with the records, so the checker cannot see whether a
+    name should have been)."""
+    out = {"shown": [], "derived": []}
+    left = list(derived)
+    for r in shown:
+        hit = next((d for d in left if d == r), None)
+        if hit is None and "[withheld:" in r:
+            pattern = re.compile(".+?".join(re.escape(p) for p in re.split(r"\[withheld: [a-z-]+\]", r)) + r"\Z", re.S)
+            hit = next((d for d in left if pattern.match(d)), None)
+        if hit is not None:
+            left.remove(hit)
+            out["shown"].append(r)
+            out["derived"].append(hit)
+    return out
+
+
 def _check_shown(d, ctx, fold, path, markings, catalogues, add):
     pid = ctx
     if not _isstr(pid) or fold.get("product", pid) is None:
@@ -1260,11 +1279,12 @@ def _check_shown(d, ctx, fold, path, markings, catalogues, add):
     if not (isinstance(reasons, list) and all(_isstr(r) for r in reasons)):
         add("P45 `reasons` is not a list of texts")
         return
+    matched = reasons_match(reasons, want["reasons"])
     for r in want["reasons"]:
-        if r not in reasons:
+        if r not in matched["derived"]:
             add(f"P45 a reason is missing: {r}")
     for r in reasons:
-        if r not in want["reasons"]:
+        if r not in matched["shown"]:
             add(f"P45 a reason the records do not derive is shown: {fold_line(r)[:100]}")
     if word and reasons:
         add("P45 releasable yes with reasons shown")
@@ -1283,15 +1303,37 @@ def _plain(line):
     return s.strip("*_` ").strip()
 
 
+_LABEL = re.compile(r"^(?:\[\d+\]\s+)?(?:\*\*)?(FACT|JUDGEMENT)(?: \(kind not stated\))?(?:\*\*)?:?(?:\s+|\Z)")
+_UNESCAPE = re.compile(r"\\([\\`*_\[\]<>#|~])")
+_HEADING = re.compile(r"\s*(?:==\s.*\s==|Audience:.*|#{1,6}\s.*)\s*\Z")
+_CONTINUATION = re.compile(r"\s+\[(?:basis|confidence|rests on):")
+
+
 def _mark(line, name):
-    m = re.search(r"\[" + name + r":\s*([^\]]*)\]", line)
+    """The text of a `[name: ...]` mark. A basis mark ends at the last `]` before the next mark or the end of the line, so
+    that a withheld placeholder inside it (`[withheld: <class>]`) does not end it."""
+    m = re.search(r"\[" + name + r":\s*(.*?)\](?=\s*(?:\[(?:basis|confidence|rests on):|\Z))", line)
     return m.group(1).strip() if m else None
 
 
-def _stmt_fit(line, text_part, st, by_model):
+def _join_continuations(lines):
+    """The printed typography puts the marks of a statement on the indented line after its text (design 4.2): such a line
+    belongs to the line before it. A text is one line, so a text can never start with white space."""
+    out = []
+    for ln in lines:
+        if out and _CONTINUATION.match(ln):
+            out[-1] = out[-1] + " " + ln.strip()
+        else:
+            out.append(ln)
+    return out
+
+
+def _stmt_fit(line, text_part, st, by_model, label=None):
     """The ways a printed line does not fit one stored statement."""
     out = []
     kind = st.get("kind")
+    if label is not None and label != ("FACT" if kind == "fact" else "JUDGEMENT"):
+        out.append(f"a {'fact' if kind == 'fact' else 'judgement'} is printed under the label {label}")
     basis, conf, rests = _mark(line, "basis"), _mark(line, "confidence"), _mark(line, "rests on")
     if kind == "fact":
         if conf is not None or rests is not None:
@@ -1300,28 +1342,35 @@ def _stmt_fit(line, text_part, st, by_model):
         if stored and basis is None:
             out.append("a fact is printed without its basis")
         if basis is not None:
-            shown = [e.strip() for e in re.split(r"[,;]", basis) if e.strip()]
-            if any(e not in stored for e in shown):
+            shown = [e.strip() for e in re.split(r"[,;]", basis) if e.strip() and e.strip() != "none"]
+            # a locator the danger screen withheld is printed as the placeholder (the hash before it is kept)
+            held = [e for e in shown if "[withheld:" not in e]
+            masked = [e for e in shown if "[withheld:" in e]
+            if any(e not in stored for e in held):
                 out.append("a basis entry is printed that the record does not hold")
-            if any(e not in shown for e in stored):
+            rest = [e for e in stored if e not in held]
+            if len(rest) > len(masked) or any(
+                    not any(m.startswith("[withheld:") or e.startswith(m.split("#", 1)[0] + "#") for e in rest) for m in masked):
                 out.append("a basis entry of the record is not printed")
     else:
         if basis is not None:
             out.append("a judgement is printed as a fact (a basis mark)")
         stored = st.get("confidence")
         if _isstr(stored) and stored.strip():
-            if conf is None or fold_line(conf).casefold() != fold_line(stored).casefold():
+            if conf is not None and _PLACEHOLDER.match(conf.strip()):
+                pass                  # the danger screen withheld the word: the placeholder stands for it
+            elif conf is None or fold_line(conf).casefold() != fold_line(stored).casefold():
                 out.append("a judgement is not printed with its confidence word")
         elif conf is not None and conf.strip().lower() not in ("", "none", "not stated", "missing", "-"):
             out.append("a confidence word is printed that the record does not hold")
         sr = st.get("rests_on")
         if isinstance(sr, list) and sr:
-            if rests is None or {int(x) for x in re.findall(r"\d+", rests)} != {i for i in sr if _isint(i)}:
+            if rests is None or {int(x) for x in re.findall(r"-?\d+", rests)} != {i for i in sr if _isint(i)}:
                 out.append("the statement numbers a judgement rests on are not printed as stored")
-        elif rests is not None and re.findall(r"\d+", rests):
+        elif rests is not None and re.findall(r"-?\d+", rests):
             out.append("rests-on numbers are printed that the record does not hold")
-    label = _plain(line).startswith("[SUGGESTED]")
-    if by_model and not label:
+    tagged = _plain(line).startswith("[SUGGESTED]")
+    if by_model and not tagged:
         out.append("a suggested statement is not labelled [SUGGESTED]")
     if not by_model and "[SUGGESTED]" in line:
         out.append("a statement is labelled [SUGGESTED] though the product is not model-drafted")
@@ -1371,24 +1420,36 @@ def check_render(text, path, product_id, markings=None, fmt="markdown"):
     elif any(_plain(ln).startswith("NOT RELEASABLE") for ln in lines):
         add("P45 NOT RELEASABLE is printed for a product the records derive releasable")
     body = lines[1:-1]
-    stmts = [(name, n, st) for name, n, st in _statements(prod) if not _blank(st.get("text"))]
+    if fmt == "markdown":
+        body = [_UNESCAPE.sub(r"\1", ln) for ln in body]
+    body = _join_continuations(body)
+    if "" in body:                    # the title and the audience come before the first blank line: names, not statements
+        body = body[body.index(""):]
+    stmts = list(_statements(prod))      # every statement is printed, one with no text too (the numbers stay as stored)
     by_model = prod.get("by_model") is not False and prod.get("by_model") is not None
     texts = {}
     for i, (_, _, st) in enumerate(stmts):
         texts.setdefault(fold_line(st["text"]), []).append(i)
     used = set()
     for ln in body:
-        s = _plain(ln)
+        if not ln.strip() or _HEADING.match(ln):
+            continue                  # a title, an audience line or a section heading: a name, not a statement
+        s = _plain(re.sub(r"^\s*\[\d+\]\s+", "", ln)) if re.match(r"^\s*\[\d+\]\s+", ln) else _plain(ln)
         if s.startswith("NOT RELEASABLE"):
             continue
+        label = None
+        found = _LABEL.match(s)
+        if found:
+            label, s = found.group(1), s[found.end():].strip()
+        whole = s
         s = _plain(s[len("[SUGGESTED]"):]) if s.startswith("[SUGGESTED]") else s
         part = _MARKS.split(s, 1)[0].strip().strip("*_ ")
-        is_mark = bool(_MARKS.search(ln)) or "[SUGGESTED]" in ln
+        is_mark = bool(_MARKS.search(ln)) or "[SUGGESTED]" in ln or label is not None
         ph = _PLACEHOLDER.match(part)
         if ph and ph.group(1) not in DANGER_CLASSES:
             add("P20 a withheld placeholder names no class of the design")
             continue
-        if not (is_mark or ph or part in texts):
+        if not (is_mark or part in texts):
             if "[withheld:" in ln and not ph:
                 add("P20 a text imitates the withheld placeholder")
             continue
@@ -1403,7 +1464,7 @@ def check_render(text, path, product_id, markings=None, fmt="markdown"):
         for i in cands:
             if i in used and not ph:
                 continue
-            got = _stmt_fit(ln, part, stmts[i][2], by_model)
+            got = _stmt_fit(whole, part, stmts[i][2], by_model, label)
             if not got:
                 best = i
                 break
@@ -1422,6 +1483,10 @@ def check_render(text, path, product_id, markings=None, fmt="markdown"):
     # no person's name beyond the stored `by`
     keep = prod.get("by") if _isstr(prod.get("by")) else ""
     own = " ".join(t for _, _, st in _statements(prod) for t in (st.get("text"),) if _isstr(t)) + " " + keep
+    for field in ("title", "audience"):
+        own += " " + (prod.get(field) if _isstr(prod.get(field)) else "")
+    for sec in prod.get("sections") if isinstance(prod.get("sections"), list) else []:
+        own += " " + (sec.get("name") if isinstance(sec, dict) and _isstr(sec.get("name")) else "")
     people = set()
     for k in fold.keys("decision"):
         by = fold.get("decision", k).get("by")
@@ -1463,7 +1528,7 @@ def check_feedback_set(document, path, as_of=None):
     if document.get("schema") != "publish-feedback-set/1":
         add("P46 schema is not publish-feedback-set/1")
     for k in document:
-        if k not in ("schema", "library", "version", "generated", "as_of", "entries"):
+        if k not in ("schema", "library", "version", "generated", "as_of", "entries", "more"):
             add(f"P46 a key the design does not define: {fold_line(str(k))[:30]}")
     lib = document.get("library")
     if lib not in ("asq", "learn"):
@@ -1501,13 +1566,17 @@ def check_feedback_set(document, path, as_of=None):
             add(f"P46 entry {i} repeats an earlier entry")
         seen.add(sig)
 
+        def eq(shown, held):
+            """The same text, or a text the danger screen withheld (shown as its placeholder)."""
+            return shown == held or (_isstr(shown) and bool(_PLACEHOLDER.match(shown)))
+
         def same(f):
             base = f.get("product_id") == e["product_id"] and f.get("product_sha256") == e["product_sha256"] \
-                and f.get("by") == e["by"] and f.get("date") == e["date"]
+                and eq(e["by"], f.get("by")) and f.get("date") == e["date"]
             if lib == "asq":
-                return base and f.get("question_id") == e["question_id"] and f.get("answered") == e["answered"] \
-                    and f.get("notes") == e["notes"]
-            return base and f.get("notes") == e["missing"]
+                return base and eq(e["question_id"], f.get("question_id")) and eq(e["answered"], f.get("answered")) \
+                    and eq(e["notes"], f.get("notes"))
+            return base and eq(e["missing"], f.get("notes"))
         if not any(same(f) for f in stored if f):
             add(f"P46 entry {i} is held by no stored feedback record")
     return sorted(set(problems))

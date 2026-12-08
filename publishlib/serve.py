@@ -57,10 +57,12 @@ def parse_markings(given):
     if not isinstance(given, (list, tuple)) or len(given) > MARKING_ARGS_CAP:
         raise Refusal("bad-input", f"markings must be a list of at most {MARKING_ARGS_CAP} words <token>:<id>=WORD")
     for entry in given:
-        ref, equals, word = entry.rpartition("=") if isinstance(entry, str) else ("", "", "")
+        ref, equals, word = entry.partition("=") if isinstance(entry, str) else ("", "", "")
         if not equals or norm.basis_kind(ref) != "ref":
             raise Refusal("bad-input", "a marking is written <token>:<id>=WORD, for example hunt:HNT-0001=TLP:AMBER")
-        out.setdefault(ref, []).append(word.strip())
+        words = out.setdefault(ref, [])
+        if word.strip():                 # a blank word is no marking supplied (decisions: an input with none is never read as weak)
+            words.append(word.strip())
     return out
 
 

@@ -2,9 +2,10 @@
 
 For every seed, in temporary folders: never a traceback, never an internal fault, never exit 1 for honest or merely odd input (the
 design's own refusals are not driven), every answer holds the envelope of the contract, the same seed gives the same bytes in
-another folder, `releasable: yes` NEVER appears while any reason of the design's table applies (`tests/oracle.py` restates the
-table from the raw stored files), a render never prints a text the danger screen withholds, a product that is not releasable is
-rendered with NOT RELEASABLE first, and an odd marking argument is exit 2 or is read as the strictest marking.
+another folder, every answer is given to the independent checker (`tests/support.py` `checked`), every `check` answer equals
+`lint.derive_check` (releasable and the full list of reasons: the checker is the oracle), every render goes through
+`lint.check_render` and every feedback set through `lint.check_feedback_set`, a render never prints a text the danger screen
+withholds, a product that is not releasable is rendered with NOT RELEASABLE as the first line after the marking, and an odd marking argument is exit 2 or is read as the strictest marking.
 PUBLISH_FUZZ=N sets how many seeds (default 60, about 12 seconds), PUBLISH_FUZZ_START=K the first. Run 1,500 in chunks of a few hundred.
 """
 import collections
@@ -14,11 +15,11 @@ import random
 import re
 import sys
 import unittest
+from pathlib import Path
 
-from publishlib import danger, scenarios
-from . import oracle
+from publishlib import danger, lint, scenarios
 from .records import Folder
-from .support import inproc, tmp, write
+from .support import inproc, marking_arguments, tmp, write
 
 SEEDS = int(os.environ.get("PUBLISH_FUZZ", "60"))
 START = int(os.environ.get("PUBLISH_FUZZ_START", "0"))
@@ -156,6 +157,26 @@ class Gen:
         return args, said
 
 
+class World:
+    """The stored folder as the checker derives it: states and the full list of reasons come from `lint`, never from the library."""
+
+    def __init__(self, root):
+        self.root = root
+        self.products = {}
+        base = Path(root) / "products"
+        for path in sorted(base.glob("PRD-*.json")) if base.is_dir() else []:
+            self.products[path.stem] = json.loads(path.read_text(encoding="utf-8"))
+
+    def state(self, pid):
+        return lint.derive_states(self.root)[pid]
+
+    def reasons(self, pid, said):
+        """The checker's reasons for a product given {ref: [the words of the arguments]}: one word per reference, the stricter."""
+        marks = {ref: max((w if w in MARKS else "TLP:RED" for w in words if w.strip()), key=lambda w: MARKS.index(w), default=None)
+                 for ref, words in said.items()}
+        return lint.derive_check(self.root, pid, {k: v for k, v in marks.items() if v})["reasons"]
+
+
 def bytes_of(root):
     return {str(p.relative_to(root)): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()}
 
@@ -200,12 +221,12 @@ def play(seed, test, data, inbox):
     code, found = run.go(["add", *files, "--date", "2026-01-05", "--data", data], ok=(0, 3, 2))
     if code == 2:
         return run, None
-    world = oracle.World(data)
+    world = World(data)
     ids = sorted(world.products)
     for pid in ids:
         if r.random() < 0.6 and world.state(pid) != "superseded":
             run.go(["approve", pid, "--by", "A. Lead", "--date", r.choice(["2026-01-06", "2026-01-07"]), "--data", data])
-            world = oracle.World(data)
+            world = World(data)
     return run, world
 
 
@@ -238,17 +259,18 @@ class Fuzz(unittest.TestCase):
             reasons = world.reasons(pid, said)
             yes = found["data"]["releasable"] == "yes"
             CHECKED["yes" if yes else "no"] += 1
-            if reasons:
-                self.assertFalse(yes, f"seed {seed} {pid}: releasable: yes although {reasons}")
+            got = found["data"]["reasons"]
+            self.assertEqual((len(got), len(lint.reasons_match(got, reasons)["shown"])), (len(reasons),) * 2,
+                             f"seed {seed} {pid}: the checker derives other reasons: {reasons} vs {got}")
             self.assertEqual(yes, not reasons, f"seed {seed} {pid}: {reasons} vs {found['data']['reasons']}")
             self.assertEqual(len(found["data"]["reasons"]), len(set(found["data"]["reasons"])))
             self.assertFalse(any("\n" in x for x in found["data"]["reasons"]))
             for fmt in ("text", "markdown"):
                 code, shown = first.go(["render", pid, "--format", fmt, *args, "--data", a])
                 body = shown["data"]["text"]
-                self.assertEqual(body.startswith("NOT RELEASABLE: "), not yes, f"seed {seed} {pid}")
+                self.assertEqual(body.split("\n")[1].startswith("NOT RELEASABLE: "), not yes, f"seed {seed} {pid}")
                 lines = body.split("\n")
-                self.assertTrue(lines[-1] == "" and lines[-2].strip("*") in (*MARKS, "[marking missing]"), (seed, pid, lines[-2:]))
+                self.assertTrue(lines[-1] == "" and lines[-2].strip("*") in MARKS, (seed, pid, lines[-2:]))
                 self.assertEqual(shown["data"]["releasable"], found["data"]["releasable"])
                 self.assertNotIn("Traceback", body)
                 self.screened(seed, pid, world.products[pid], body)
@@ -269,7 +291,7 @@ class Fuzz(unittest.TestCase):
         for sec in product["sections"]:
             texts.append(sec["name"])
             for st in sec["statements"]:
-                texts += [st["text"], st["confidence"] or ""] + [b for b in st["basis"] or []]
+                texts += [st["text"], st["confidence"] or ""] + [b.split("#", 1)[1] if re.fullmatch(r"[0-9a-f]{64}#.+", b) else b for b in st["basis"] or []]
         for value in texts:
             if isinstance(value, str) and len(value) >= 6 and danger.withheld(value)[1] is not None \
                     and not re.fullmatch(r"\[withheld: [a-z-]+\]", value):

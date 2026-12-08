@@ -29,7 +29,7 @@ class Caps(unittest.TestCase):
 
     def test_a_statement_text_a_section_name_and_a_basis_entry_are_held_to_their_caps(self):
         f = Folder(self)
-        f.add(product(sections=[{"name": "n" * 500, "statements": [statement("fact", "t" * 3000, basis=["hunt:" + "x" * 3000])]}]),
+        f.add(product(sections=[{"name": "n" * 500, "statements": [statement("fact", "t" * 3000, basis=["a" * 64 + "#" + "x" * 3000])]}]),
               expect=(3,))
         got = self.stored(f)
         self.assertEqual(len(got["sections"][0]["name"]), 200)

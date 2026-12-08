@@ -88,7 +88,7 @@ class Coverage(unittest.TestCase):
         for n in range(1, 12):
             found = inproc(["render", f"PRD-{n:04d}", "--format", "text", *ALL_MARKS])[1]
             text = found["data"]["text"]
-            self.assertEqual(text.startswith("NOT RELEASABLE: "), found["data"]["releasable"] == "no")
+            self.assertEqual(text.split("\n")[1].startswith("NOT RELEASABLE: "), found["data"]["releasable"] == "no")
 
 
 class DryRun(unittest.TestCase):

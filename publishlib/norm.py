@@ -21,8 +21,7 @@ VERSIONED_REF = re.compile(r"(?:tpl|std)\.[a-z0-9][a-z0-9-]{0,59}(@[0-9]{1,6})?"
 QUESTION = re.compile(r"asq:ASQ-[0-9]{4,}")
 REF_TOKEN = re.compile(r"[a-z][a-z0-9]{1,15}")
 REF_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:@-]{0,99}")
-HASH_LOCATOR = re.compile(r"(?:sha256:)?[0-9a-f]{64}#\S.*")
-HASH_BARE = re.compile(r"(?:sha256:)?[0-9a-f]{64}#?")
+HASH_LOCATOR = re.compile(r"[0-9a-f]{64}#\S.*")
 
 
 def slug_of(value):
@@ -32,14 +31,12 @@ def slug_of(value):
 
 
 def basis_kind(entry):
-    """How a basis entry reads: `ref` (`<token>:<id>`), `hash` (a sha256 with a locator), `bare-hash` (a hash with no locator:
-    no basis) or `bad` (neither: no basis). The one rule of the reading of a basis; the check and the intake share it."""
+    """How a basis entry reads: `ref` (`<token>:<id>`), `hash` (64 hex digits, `#` and a locator) or `bad` (anything else: no
+    basis, and left out of the stored record). The one rule of the reading of a basis; the check and the intake share it."""
     if not isinstance(entry, str):
         return "bad"
     if HASH_LOCATOR.fullmatch(entry):
         return "hash"
-    if HASH_BARE.fullmatch(entry):
-        return "bare-hash"
     token, colon, rest = entry.partition(":")
     if colon and REF_TOKEN.fullmatch(token) and REF_ID.fullmatch(rest):
         return "ref"
@@ -280,12 +277,14 @@ class Reading:
             if len(basis) > BASIS_CAP:
                 self.cuts.append(f"{len(basis) - BASIS_CAP} basis entries not stored")
             kept = [x for x in (self.line(b, "basis entry") for b in basis[:BASIS_CAP] if isinstance(b, str)) if x]
-        if fact:
-            good = [b for b in (kept or []) if basis_kind(b) in ("ref", "hash")]
-            if not good:
-                self.gap(where + GAP["no_basis"])
-            if any(basis_kind(b) == "bare-hash" for b in kept or []):
-                self.gap(where + GAP["bare_hash"])
+            # nothing honest is refused, and nothing that is neither a reference nor a hash with a locator is stored: such an
+            # entry may be case data copied in (ruling R5)
+            good = [b for b in kept if basis_kind(b) != "bad"]
+            if len(good) < len(basis[:BASIS_CAP]):
+                self.gap(where + GAP["bad_basis"])
+            kept = good
+        if fact and not kept:
+            self.gap(where + GAP["no_basis"])
         confidence = self.line(row.get("confidence"), "confidence", NAME_CAP) or None
         rests = row.get("rests_on")
         numbers = None
@@ -334,7 +333,8 @@ class Reading:
 def references(kind, fields):
     """The references of a record that are checked against a catalogue, in order, each once: the standards a template applies,
     the `<token>:<id>` entries of the basis of a fact, the question of a feedback record. An entry that is a hash with a
-    locator is no reference. An entry that is not of the form is kept, with the defaults row that says it was not checked."""
+    locator is no reference. A standard of a template that is not of the form is kept, with the defaults row that says it was not
+    checked."""
     out = []
     if kind == TEMPLATE:
         out = list(fields["standards"])
@@ -342,7 +342,7 @@ def references(kind, fields):
         for section in fields["sections"]:
             for statement in section["statements"]:
                 for entry in statement["basis"] or []:
-                    if basis_kind(entry) in ("ref", "bad"):
+                    if basis_kind(entry) == "ref":
                         out.append(entry)
     elif kind == FEEDBACK and fields["question_id"]:
         out = [fields["question_id"]]
