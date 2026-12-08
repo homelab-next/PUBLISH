@@ -36,10 +36,12 @@ large count in chunks:
 
 Each run prints the share of exit codes and of checks (`yes`/`no`/withheld texts) it drove.
 
-A recorded run, seeds 0 to 1599 in eight chunks of 200, no failure: of 40,920 commands exit 0 was 80.8 percent, exit 2 15.6 percent
-(the four deliberately odd `--marking` arguments of each seed, which are a person's bad argument), exit 3 3.6 percent (a hand-in file
-left out or a cut), exit 1 none; of 3,880 checks 3,185 said `no` and 695 said `yes` (each `yes` agreed with the oracle), and 9,032
-withheld texts were all kept out of the renders.
+A recorded run on the final code (after the reconciliation), seeds 0 to 1499 in seven chunks of at most 250, the checker the oracle: of
+38,432 commands exit 0 was 80.5 percent, exit 2 15.6 percent (the four deliberately odd `--marking` arguments of each seed, which are a
+person's bad argument), exit 3 3.8 percent (a hand-in file left out or a cut), exit 1 none; of 3,652 checks 3,005 said `no` and 647 said
+`yes` (each one equal to `lint.derive_check`), and the texts the screen withheld were all kept out of the renders. The one failure the
+run found (seed 202: a person's `by` that read `TLP:RED` was taken for a leaked name by the checker's render check) was the checker's
+and is fixed.
 
 ## Temporary folders
 

@@ -1546,7 +1546,7 @@ def check_render(text, path, product_id, markings=None, fmt="markdown"):
             people.add(by.strip())
     printed = "\n".join(lines[:1] + lines[2:])     # the NOT RELEASABLE line is made from the product's own words
     for name in sorted(people):
-        if name != keep.strip() and name not in own and re.search(rf"(?<!\w){re.escape(name)}(?!\w)", printed):
+        if name != keep.strip() and name not in MARKINGS and name not in own and re.search(rf"(?<!\w){re.escape(name)}(?!\w)", printed):
             add("P35 a person's name beyond the stored `by` is printed")
     names, where = _machine(path)
     for ln in lines:
