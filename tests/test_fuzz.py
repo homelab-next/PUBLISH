@@ -19,7 +19,7 @@ from pathlib import Path
 
 from publishlib import danger, lint, scenarios
 from .records import Folder
-from .support import inproc, marking_arguments, tmp, write
+from .support import inproc, tmp, write
 
 SEEDS = int(os.environ.get("PUBLISH_FUZZ", "60"))
 START = int(os.environ.get("PUBLISH_FUZZ_START", "0"))

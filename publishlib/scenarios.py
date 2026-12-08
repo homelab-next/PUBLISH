@@ -10,8 +10,9 @@ folder). A step is one of
 A `run` step says the exit it must give, and may say `notes` (each must be part of some note of the answer), `contains` and
 `absent` (text the whole answer must, or must not, hold). Every answer is held to the envelope of the contract (its
 keys, a cut counted, no traceback). At the end `list` must show the states of `[expect.states]`, and `get` of a decision its
-standing in `[expect.standing]`. The independent checker is another author's work and is not called here. Nothing here reads a
-clock or the network.
+standing in `[expect.standing]`. Every answer is also given to the independent checker (`publishlib.verify`, which holds it to
+`publishlib/lint.py`): a `check` answer must equal the checker's derivation, a render and an export pass its checks; the deliberate
+breaks of `publishlib/breaks.py` are made to a scenario's folder and refused by it. Nothing here reads a clock or the network.
 """
 
 import contextlib
@@ -22,7 +23,7 @@ import shutil
 import tempfile
 import tomllib
 
-from . import contract
+from . import contract, verify
 from .model import STATES
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "scenarios")
@@ -79,14 +80,17 @@ def _edit(data, spec):
     return True
 
 
-def play(name, data):
+def play(name, data, until_hand_edit=False):
     """Play the steps of a scenario into the folder `data` (made by the caller): (the spec, the problems the steps found, how
-    many answers were checked). A hand edit or a copy is done as the scenario says; nothing is removed."""
+    many answers were checked). A hand edit or a copy is done as the scenario says; nothing is removed. With `until_hand_edit`
+    the play stops before the first hand edit or copy, so that the folder is one the library made and nobody damaged."""
     base = os.path.join(ROOT, name)
     with open(os.path.join(base, "scenario.toml"), "rb") as handle:
         spec = tomllib.load(handle)
     problems, answers = [], 0
     for number, step in enumerate(spec["step"], 1):
+        if until_hand_edit and ("edit" in step or "copy" in step):
+            break
         if "edit" in step:
             if not _edit(data, step["edit"]):
                 problems.append(f"step {number} (edit): the text to change is not in {step['edit']['file']}")
@@ -104,6 +108,7 @@ def play(name, data):
             continue
         answers += 1
         problems += [f"{label}: {p}" for p in envelope_problems(document)]
+        problems += [f"{label}: the checker: {p}" for p in verify.problems(argv, document, data)]
         said = json.dumps(document)
         for want in step.get("contains", []):
             if want not in said:

@@ -64,56 +64,16 @@ def write(folder, name, value):
     return path
 
 
-MARK_ORDER = ("TLP:CLEAR", "TLP:GREEN", "TLP:AMBER", "TLP:AMBER+STRICT", "TLP:RED")
-
-
-def marking_arguments(argv):
-    """{ref: the word} the `--marking <token>:<id>=WORD` arguments give: where one reference has several, the stricter (an
-    unknown word is read as TLP:RED); an argument that is not of the form, or with no word, gives nothing."""
-    said = {}
-    for i, arg in enumerate(argv[:-1]):
-        if arg != "--marking" or "=" not in argv[i + 1]:
-            continue
-        ref, word = argv[i + 1].split("=", 1)
-        if ":" not in ref or not word.strip():
-            continue
-        word = word.strip() if word.strip() in MARK_ORDER else "TLP:RED"
-        if ref not in said or MARK_ORDER.index(word) > MARK_ORDER.index(said[ref]):
-            said[ref] = word
-    return said
-
-
 def checked(argv, document):
-    """Every `--json` answer a test gets goes through the independent checker (publishlib.lint): the envelope, the states, no
+    """Every `--json` answer a test gets goes through the independent checker (`publishlib.verify`): the envelope, the states, no
     machine detail, a `check` answer equal to `derive_check` (releasable and every reason), a render through `check_render`, a
     feedback set through `check_feedback_set`. AssertionError with what the checker says. The folder is the one the command named,
     else the shipped examples; a folder a test damaged by hand is the checker's problem, not the answer's."""
-    from publishlib import lint
+    from publishlib import verify
     argv = [str(a) for a in argv]
-
-    def after(flag):
-        return argv[argv.index(flag) + 1] if flag in argv and argv.index(flag) + 1 < len(argv) else None
-    if not argv or argv[0] in ("describe", "scenarios", "template", "catalogue", "draft") or not isinstance(document, dict):
-        return
-    if document.get("schema") != "library-answer/1":
-        return
-    folder = after("--data") or str(EXAMPLES)
-    if not os.path.isdir(folder) or "--context" in argv:
-        return                       # a private overlay is not in the data folder: the checker cannot see it
-    try:
-        if lint.check_folder(folder)[0]:
-            return
-    except lint.FolderUnreadable:
-        return
-    marks = marking_arguments(argv)
-    cats = [argv[i + 1] for i, a in enumerate(argv[:-1]) if a == "--catalogue"]
-    found = lint.check_answer(document, folder, marks, cats)
-    data = document.get("data") if document.get("ok") else None
-    if argv[0] == "render" and isinstance(data, dict) and isinstance(data.get("text"), str):
-        found += lint.check_render(data["text"], folder, data["id"], marks, data.get("format", "markdown"))
-    if argv[0] == "export" and isinstance(data, dict):
-        found += lint.check_feedback_set(data, folder, after("--as-of"))
-    assert not found, f"the checker refuses the answer of {argv[0]}: {found[:4]}"
+    folder = argv[argv.index("--data") + 1] if "--data" in argv and argv.index("--data") + 1 < len(argv) else str(EXAMPLES)
+    found = verify.problems(argv, document, folder)
+    assert not found, f"the checker refuses the answer of {argv[0] if argv else ''}: {found[:4]}"
 
 
 def inproc(argv):
