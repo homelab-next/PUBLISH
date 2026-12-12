@@ -13,14 +13,15 @@ from . import markings
 from .model import NAME_CAP
 
 PLACEHOLDER = re.compile(r"\[withheld: [a-z-]+\]")
-_ESCAPE = re.compile(r"([\\`*_\[\]<>#|~])")
+_ESCAPE = re.compile(r"([\\`*_\[\]<>#|~@])")
+_WWW = re.compile(r"(?i)(www)\.")           # a bare `www.` host is a link in the common Markdown renderers (an autolink)
 
 
 def _md(value):
     """A screened text as it is put in a Markdown line: its marks are escaped, a placeholder is left as it is."""
     if PLACEHOLDER.fullmatch(value):
         return value
-    return _ESCAPE.sub(r"\\\1", value)
+    return _WWW.sub(r"\1\\.", _ESCAPE.sub(r"\\\1", value))
 
 
 def marking_line(f):

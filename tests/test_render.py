@@ -8,6 +8,13 @@ PLACEHOLDER = "[withheld: "
 
 
 class CheckCommand(unittest.TestCase):
+    def test_a_bare_www_host_and_an_address_are_not_left_to_autolink_in_markdown(self):
+        from publishlib import render
+        said = render._md("see www.evil.example or a@example.org")
+        self.assertNotIn("www.", said)
+        self.assertNotIn(" a@", said)
+        self.assertIn("www\\.evil", said)
+
     def test_the_base_product_is_releasable_only_when_approved_and_every_input_has_a_marking(self):
         f = Folder(self).base(approve=False)
         code, found, _ = f.run("check", "PRD-0001", *MARKS)
