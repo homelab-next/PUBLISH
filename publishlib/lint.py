@@ -61,7 +61,7 @@ PRODUCT_KEYS = ("schema", "id", "template_id", "template_version", "title", "aud
                 "by_model", "replaces", "defaults", "gap_notes", "created", "content_hash", "reference_checks")
 FEEDBACK_KEYS = ("schema", "id", "product_id", "product_sha256", "question_id", "answered", "notes", "by", "date",
                  "defaults", "gap_notes", "created", "content_hash", "reference_checks")
-DECISION_KEYS = ("schema", "id", "target", "target_sha256", "decision", "by", "date", "reason")
+DECISION_KEYS = ("schema", "id", "target", "target_sha256", "template_sha256", "decision", "by", "date", "reason")
 KEYS = {"template": TEMPLATE_KEYS, "standard": STANDARD_KEYS, "product": PRODUCT_KEYS, "feedback": FEEDBACK_KEYS,
         "decision": DECISION_KEYS}
 
@@ -415,6 +415,18 @@ def _decision_key(fold, did):
     return (d.get("date") if _date(d.get("date")) else "", _number(did))
 
 
+def _template_now(fold, prod):
+    """What a decision on a product binds of its template: the full hash of the stored template it names, else None."""
+    tid, tv = prod.get("template_id"), prod.get("template_version")
+    tpl = fold.get("template", f"{tid}@{tv}") if _isstr(tid) and _isint(tv) else None
+    return _full_hash("template", tpl) if tpl else None
+
+
+def _binds_template(fold, kind, rec, d):
+    """A decision on a product holds `template_sha256` and it is the stored template's hash now; others need nothing."""
+    return kind != "product" or ("template_sha256" in d and d["template_sha256"] == _template_now(fold, rec))
+
+
 def _valid_decisions(fold, kind, key):
     rec = fold.get(kind, key)
     now = _full_hash(kind, rec) if rec else None
@@ -423,7 +435,7 @@ def _valid_decisions(fold, kind, key):
         d = fold.get("decision", did)
         hit = _resolve_target(fold, d.get("target"))
         if hit == (kind, key) and d.get("decision") in DECISION_WORDS and now is not None \
-                and d.get("target_sha256") == now:
+                and d.get("target_sha256") == now and _binds_template(fold, kind, rec, d):
             out.append(did)
     return out
 
@@ -1054,9 +1066,9 @@ def _check_decisions(fold, rep, as_of):
         file, rec = fold.recs["decision"][did]
         spec = {"schema": _isstr, "id": _isstr, "target": _isstr, "target_sha256": _hex, "decision": _isstr,
                 "by": lambda x: _isstr(x) and bool(x.strip()), "date": _date,
-                "reason": lambda x: x is None or _isstr(x)}
+                "reason": lambda x: x is None or _isstr(x), "template_sha256": _hexn}
         _common(rep, fold, "decision", did, file, rec, spec, ("schema", "id", "target", "target_sha256", "decision", "by",
-                                                              "date"), ())
+                                                              "date"), ("template_sha256",))
         word = rec.get("decision")
         if _isstr(word) and word not in DECISION_WORDS:
             rep.soft(file, f"decision word `{fold_line(word)[:30]}` is not approve or reject: it counts for nothing")
@@ -1069,7 +1081,8 @@ def _check_decisions(fold, rep, as_of):
                                       "standard version)")
             else:
                 kind, key = hit
-                if rec.get("target_sha256") != _full_hash(kind, fold.get(kind, key)):
+                if rec.get("target_sha256") != _full_hash(kind, fold.get(kind, key)) \
+                        or not _binds_template(fold, kind, fold.get(kind, key), rec):
                     rep.soft(file, STALE_DECISION_NOTE, "P12")
         if word == "reject" and not (_isstr(rec.get("reason")) and rec["reason"].strip()):
             rep.hard("SCHEMA", file, "a rejection without a reason")
@@ -1259,7 +1272,8 @@ def check_answer(document, path, markings=None, catalogues=()):
         if d.get("decision") in DECISION_WORDS and _isstr(d.get("target")) and "target_sha256" in d:
             stated = True
             hit = _resolve_target(fold, d["target"])
-            if hit and hit[0] != "other" and d.get("target_sha256") != _full_hash(hit[0], fold.get(hit[0], hit[1])):
+            if hit and hit[0] != "other" and (d.get("target_sha256") != _full_hash(hit[0], fold.get(hit[0], hit[1]))
+                                              or not _binds_template(fold, hit[0], fold.get(hit[0], hit[1]), d)):
                 if not any("stale" in n.lower() for n in notes):
                     add("P27 a decision that does not match its target is shown without a stale note")
     if stated and not any("stated" in n for n in notes):

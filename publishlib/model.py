@@ -73,7 +73,9 @@ KEYS = {
     FEEDBACK: ("schema", "id", "product_id", "product_sha256", "question_id", "answered", "notes", "by", "date", "defaults",
                "gap_notes", "created", "reference_checks", "content_hash"),
 }
-DECISION_KEYS = ("schema", "id", "target", "target_sha256", "decision", "by", "date", "reason")
+# `template_sha256` is the binding hash of the template a PRODUCT follows, as stored when it was decided on (null for a decision on a template
+# or a standard, and where the template is not stored); a decision on a product without the key is an older one and counts for nothing
+DECISION_KEYS = ("schema", "id", "target", "target_sha256", "template_sha256", "decision", "by", "date", "reason")
 
 # the exact wordings (design 2.5, 2.6, 3.2); `{}` holes are filled with screened text
 GAP = {

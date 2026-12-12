@@ -20,7 +20,7 @@ PRODUCT_KEYS = ("schema", "id", "template_id", "template_version", "title", "aud
                 "by_model", "replaces", "defaults", "gap_notes", "created", "content_hash", "reference_checks")
 FEEDBACK_KEYS = ("schema", "id", "product_id", "product_sha256", "question_id", "answered", "notes", "by", "date",
                  "defaults", "gap_notes", "created", "content_hash", "reference_checks")
-DECISION_KEYS = ("schema", "id", "target", "target_sha256", "decision", "by", "date", "reason")
+DECISION_KEYS = ("schema", "id", "target", "target_sha256", "template_sha256", "decision", "by", "date", "reason")
 KEYS = {"templates": TEMPLATE_KEYS, "standards": STANDARD_KEYS, "products": PRODUCT_KEYS, "feedback": FEEDBACK_KEYS,
         "decisions": DECISION_KEYS}
 
@@ -110,18 +110,28 @@ def feedback(n, prod, answered, notes, *, question=1, by="role: reader", date="2
     return rehash("feedback", rec)
 
 
-def decision(n, sub, target, word, *, by="role: approver", date="2026-12-02", reason=None):
-    """`target` is the stored record; a template or standard is named `<id>@<version>`."""
+def decision(n, sub, target, word, *, by="role: approver", date="2026-12-02", reason=None, tpl=None, bound=True):
+    """`target` is the stored record; a template or standard is named `<id>@<version>`. A decision on a product binds the template it
+    follows (`tpl`, the stored template record) too; `bound=False` makes an older decision, with no such key."""
     name = f"{target['id']}@{target['version']}" if sub in ("templates", "standards") else target["id"]
-    return {"schema": "publish-decision/1", "id": f"DEC-{n:04d}", "target": name,
-            "target_sha256": full_hash(sub, target), "decision": word, "by": by, "date": date, "reason": reason}
+    out = {"schema": "publish-decision/1", "id": f"DEC-{n:04d}", "target": name,
+           "target_sha256": full_hash(sub, target), "decision": word, "by": by, "date": date, "reason": reason}
+    if bound and sub == "products":
+        tpl = tpl if tpl is not None else _TEMPLATES.get(f"{target['template_id']}@{target['template_version']}")
+        out["template_sha256"] = full_hash("templates", tpl) if tpl is not None else None
+    return out
 
 
 def key_of(sub, rec):
     return f"{rec['id']}@{rec['version']}" if sub in ("templates", "standards") else rec["id"]
 
 
+_TEMPLATES = {}        # the templates put so far, by `<id>@<version>`: what a decision on a product binds
+
+
 def put(recs, sub, rec):
+    if sub == "templates":
+        _TEMPLATES[f"{rec['id']}@{rec['version']}"] = rec
     recs[sub][key_of(sub, rec)] = rec
     return rec
 

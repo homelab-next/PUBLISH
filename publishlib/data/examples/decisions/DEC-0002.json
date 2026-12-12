@@ -6,5 +6,6 @@
  "reason": null,
  "schema": "publish-decision/1",
  "target": "std.source-reliability@1",
- "target_sha256": "a253857152f0d084d37c8f4f6e4c4c2238bde418ef3c81bfe3aba7b07903c8e1"
+ "target_sha256": "a253857152f0d084d37c8f4f6e4c4c2238bde418ef3c81bfe3aba7b07903c8e1",
+ "template_sha256": null
 }

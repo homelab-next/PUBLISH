@@ -313,11 +313,14 @@ def _decision_fields(document):
         raise _Bad("its target_sha256 is not a sha256")
     word = document.get("decision")
     by, date, reason = document.get("by"), document.get("date"), document.get("reason")
+    template_digest = document.get("template_sha256")
     fields = {"schema": DECISION, "id": ident, "target": target, "target_sha256": digest,
               "decision": word if isinstance(word, str) and word in DECISION_WORDS else "",
               "by": text.one_line(by)[0] if isinstance(by, str) else "",
               "date": date if text.is_date(date) else "",
               "reason": text.one_line(reason)[0] if isinstance(reason, str) else None}
+    if "template_sha256" in document:       # absent: an older decision, which counts for nothing on a product
+        fields["template_sha256"] = template_digest if isinstance(template_digest, str) and text.HEX.fullmatch(template_digest) else None
     return ident, fields
 
 

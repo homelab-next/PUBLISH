@@ -22,7 +22,7 @@ class Approve(unittest.TestCase):
         self.assertIn(STATED, got["notes"])
         self.assertNotIn("approved", [got["data"]["state"]])
         decision = json.loads((f.data / "decisions" / "DEC-0001.json").read_text())
-        self.assertEqual(sorted(decision), ["by", "date", "decision", "id", "reason", "schema", "target", "target_sha256"])
+        self.assertEqual(sorted(decision), ["by", "date", "decision", "id", "reason", "schema", "target", "target_sha256", "template_sha256"])
         record = json.loads((f.data / "products" / "PRD-0001.json").read_text())
         self.assertEqual(decision["target_sha256"], sha256(record))
 
@@ -100,6 +100,32 @@ class Approve(unittest.TestCase):
         self.assertEqual(f.run("get", "DEC-0001")[1]["data"]["standing"], "superseded")
         self.assertEqual(f.run("approve", "PRD-0001", "--by", "x", "--date", "2026-02-01")[0], 1)
 
+    def test_a_changed_template_makes_the_approval_stale_and_an_older_decision_needs_a_new_one(self):
+        f = Folder(self)
+        f.add(template(), product())
+        f.approve("PRD-0001")
+        self.assertEqual(f.run("check", "PRD-0001", "--marking", "hunt:HNT-0001=TLP:GREEN")[1]["data"]["state"], "approved-stated")
+        path = f.data / "templates" / "tpl.status-update@1.json"
+        record = json.loads(path.read_text())
+        record["sections"][1]["required"] = False
+        path.write_text(json.dumps(record))
+        code, got, _ = f.run("get", "PRD-0001")
+        self.assertEqual(got["data"]["state"], "draft")
+        self.assertTrue(any("stale" in n for n in got["notes"]), got["notes"])
+        self.assertEqual(f.run("check", "PRD-0001")[1]["data"]["releasable"], "no")
+        f.run("approve", "PRD-0001", "--by", "A. Lead", "--date", "2026-01-07")     # a new decision binds the template as it is now
+        self.assertEqual(f.run("get", "PRD-0001")[1]["data"]["state"], "approved-stated")
+        # an older decision (no template_sha256) reads as needing a new decision
+        g = Folder(self)
+        g.add(template(), product())
+        g.approve("PRD-0001")
+        old = g.data / "decisions" / "DEC-0001.json"
+        decision = json.loads(old.read_text())
+        del decision["template_sha256"]
+        old.write_text(json.dumps(decision))
+        self.assertEqual(g.run("get", "PRD-0001")[1]["data"]["state"], "draft")
+        self.assertEqual(g.run("get", "DEC-0001")[1]["data"]["standing"], "stale")
+
     def test_a_template_and_a_standard_version_can_be_decided(self):
         f = Folder(self)
         f.add(template(), standard())
@@ -116,8 +142,9 @@ class Approve(unittest.TestCase):
         f.add(template(), product())
         record = json.loads((f.data / "products" / "PRD-0001.json").read_text())
         digest = sha256(record)
-        good = {"schema": "publish-decision/1", "target": "PRD-0001", "target_sha256": digest, "decision": "approve",
-                "by": "A. Lead", "date": "2026-01-06"}
+        tpl = sha256(json.loads((f.data / "templates" / "tpl.status-update@1.json").read_text()))
+        good = {"schema": "publish-decision/1", "target": "PRD-0001", "target_sha256": digest, "template_sha256": tpl,
+                "decision": "approve", "by": "A. Lead", "date": "2026-01-06"}
         bads = [{**good, "target_sha256": "0" * 64}, {**good, "target": "PRD-0007"}, {**good, "decision": "maybe"},
                 {**good, "decision": "reject"}, {**good, "by": ""}, {**good, "date": "later"}]
         files = [f.file(b) for b in bads]

@@ -5,7 +5,8 @@ environment, and writes nothing.
 
 The order of the state table: superseded, approved-stated, rejected-stated, draft. A template or a standard version is superseded
 when a higher version of its ID is stored, and any record is superseded when another stored record names it in `replaces`. A
-decision is valid when its `target_sha256` is the binding hash of the record it names; a decision that is not valid counts for
+decision is valid when its `target_sha256` is the binding hash of the record it names and, for a product, its `template_sha256` is
+the binding hash of the template the product follows (a decision with no such key is an older one: it counts for nothing); a decision that is not valid counts for
 nothing and is reported as stale. Of the valid decisions on a record the later date wins, then the higher DEC number: the
 winner's word gives the state. A feedback record has no state.
 """
@@ -58,6 +59,17 @@ def _targets(store, record):
     return [r for r in store.versions(named) if r.kind == record.kind and not (r.id == record.id and r.version >= record.version)]
 
 
+def template_bind(store, product):
+    """The binding hash of the template a product names, or None where it is not stored."""
+    found = store.records.get(f"{product.fields.get('template_id')}@{product.fields.get('template_version')}")
+    return found.bind if found is not None and found.kind == TEMPLATE else None
+
+
+def _binds_template(store, product, fields):
+    """Whether a decision on a product binds the template as it is stored now: the key is there and its hash is the template's."""
+    return "template_sha256" in fields and fields["template_sha256"] == template_bind(store, product)
+
+
 def derive(store):
     d = Derived(store)
     records = store.records
@@ -92,6 +104,10 @@ def derive(store):
             d.standing[decision.id] = "unrecognised"
         elif f["target_sha256"] != record.bind:
             d.standing[decision.id] = "stale"
+        elif record.kind == PRODUCT and not _binds_template(store, record, f):
+            d.standing[decision.id] = "stale"
+            d.notes.append(f"{decision.id} does not bind the template of {record.rid} as it is stored now (or was written before the "
+                           "template was bound): a new decision is needed")
         else:
             d.standing[decision.id] = "outweighed"
             valid.setdefault(record.rid, []).append(decision)

@@ -73,6 +73,7 @@ by = ""                           # a ROLE
 date = "YYYY-MM-DD"''',
     "decision": '''target = "PRD-NNNN"               # or "tpl.<slug>@<version>", "std.<slug>@<version>"
 target_sha256 = ""                # the sha256 of the record as it is stored
+# template_sha256 = ""            # for a PRD: the sha256 of the template it follows, as stored (a decision without it counts for nothing)
 decision = "approve"              # approve or reject
 by = ""
 date = "YYYY-MM-DD"

@@ -6,5 +6,6 @@
  "reason": null,
  "schema": "publish-decision/1",
  "target": "tpl.lessons-writeup@1",
- "target_sha256": "ce3aae3eca8920f65b77e144e33b734f9fb2210735428df891cad6edec62c23f"
+ "target_sha256": "ce3aae3eca8920f65b77e144e33b734f9fb2210735428df891cad6edec62c23f",
+ "template_sha256": null
 }

@@ -8,10 +8,10 @@ line and is screened when shown. Without `--data` nothing is written: the comman
 `write.guard` first.
 """
 
-from . import contract, text, write
+from . import contract, state, text, write
 from .canon import dumps
 from .library import Refusal
-from .model import DECISION, FEEDBACK, NOTES
+from .model import DECISION, FEEDBACK, NOTES, PRODUCT
 from .serve import find
 
 STATED = {"approve": "approved-stated", "reject": "rejected-stated"}
@@ -62,7 +62,9 @@ def run_decide(library, root, command, ident, by, date, reason):
                 "text": f"{target.rid}: {STATED[word]} (a claim written in a file)"}
         return contract.answer(command, data, notes=notes, private=library.private), 0
     record = {"schema": DECISION, "id": f"DEC-{number:04d}", "target": target.rid,
-              "target_sha256": target.bind, "decision": word, "by": by_line, "date": date, "reason": why or None}
+              "target_sha256": target.bind,
+              "template_sha256": state.template_bind(library.store, target) if target.kind == PRODUCT else None,
+              "decision": word, "by": by_line, "date": date, "reason": why or None}
     written = False
     if root is not None:
         folder = None
@@ -88,7 +90,7 @@ def run_decide(library, root, command, ident, by, date, reason):
         notes.append("nothing was stored: no --data folder was given; this is what would be written")
     state_after = STATED[word] if wins else derived.state[target.rid]
     data = {"written": written, "unchanged": False, "id": record["id"], "target": target.rid,
-            "target_sha256": target.bind, "decision": word, "target_state": state_after, "stated": True, "counts": wins,
+            "target_sha256": target.bind, "template_sha256": record["template_sha256"], "decision": word, "target_state": state_after, "stated": True, "counts": wins,
             "text": f"{record['id']}: {word} of {target.rid}; it is {state_after}, a claim written in a file"}
     if not wins:
         notes.append(f"{record['id']} is dated before the decision that counts, so it does not change the state")

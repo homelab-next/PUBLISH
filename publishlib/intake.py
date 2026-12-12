@@ -22,7 +22,7 @@ import os
 import re
 import tomllib
 
-from . import contract, norm, store as store_module, text, write
+from . import contract, norm, state as state_module, store as store_module, text, write
 from .canon import dumps, sha256
 from .files import Unreadable, read_file
 from .model import (DECISION, DECISION_WORDS, DEFAULT_ROWS, FEEDBACK, FOLDER, GAP, GAP_NOTES_CAP, DEFAULTS_CAP, INTAKE_FILES_CAP,
@@ -242,6 +242,12 @@ def _decision_from(row, library, staged, number):
         return None, "names a record that is not stored"
     if digest != bind:
         return None, "was written against a different version of the record"
+    template_digest = row.get("template_sha256")
+    if held is not None and held.kind == PRODUCT:
+        if "template_sha256" not in row:
+            return None, "names no template_sha256: a decision on a product binds the template it follows too"
+        if template_digest != state_module.template_bind(library.store, held):
+            return None, "was written against a different version of the template of the product"
     if not (isinstance(word, str) and text.fold(word) in DECISION_WORDS):
         return None, "does not say approve or reject"
     if not (isinstance(by, str) and text.one_line(by)[0]):
@@ -252,6 +258,7 @@ def _decision_from(row, library, staged, number):
     if text.fold(word) == "reject" and not why:
         return None, "rejects with no reason"
     return {"schema": DECISION, "id": f"DEC-{number:04d}", "target": target, "target_sha256": digest,
+            "template_sha256": template_digest if isinstance(template_digest, str) and text.HEX.fullmatch(template_digest) else None,
             "decision": text.fold(word), "by": text.one_line(by)[0], "date": date, "reason": why or None}, None
 
 

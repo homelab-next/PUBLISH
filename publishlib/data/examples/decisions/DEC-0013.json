@@ -6,5 +6,6 @@
  "reason": null,
  "schema": "publish-decision/1",
  "target": "PRD-0007",
- "target_sha256": "58db34f596336f3eb32f59dd6e70531f6542b0ed693f7b2ae6d064e0b6227578"
+ "target_sha256": "58db34f596336f3eb32f59dd6e70531f6542b0ed693f7b2ae6d064e0b6227578",
+ "template_sha256": "5085d34871ea502dd9e3f8a388161032ebf9aa3ad4314247b0a436d1a50f1c03"
 }
