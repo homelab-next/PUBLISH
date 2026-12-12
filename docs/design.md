@@ -323,7 +323,7 @@ named with its reason in the answer's `notes`, and the command exits 3. Exit 2 o
 
 **Defaults rows** (every default is a `defaults` row in exactly these words, C3): `by_model: false (default)`,
 `version: 1 (default)`, `template_version: 1 (default)`, `created: <date> (default, the date of the add)`,
-`section <N> required: true (default)`, `product_sha256: <hash> (default, the product as stored)` (feedback that names no hash),
+`section <N> required: true (default)`, `product_sha256: the hash of the product as stored (default)` (the hash itself is in the field, not in the row: a long run of letters and digits is what the danger screen withholds as obscured) (feedback that names no hash),
 `references: not checked (no catalogue for <token>)` and `references: not checked (an entry is not of the form <token>:<id>)`.
 
 ### 2.6 The reference check against a catalogue snapshot

@@ -327,7 +327,7 @@ def run_add(library, root, files, date, snaps):
                 bind = held.bind if held is not None and held.kind == PRODUCT else staged_bind.get(f["product_id"])
                 if bind is not None:
                     f["product_sha256"] = bind
-                    f["defaults"] = [*f["defaults"], f"product_sha256: {bind} (default, the product as stored)"][:DEFAULTS_CAP]
+                    f["defaults"] = [*f["defaults"], "product_sha256: the hash of the product as stored (default)"][:DEFAULTS_CAP]
         f = seal({k: f[k] for k in KEYS[kind] if k in f})
         row.update(id=rid, kind=kind, version=f.get("version"))
         if rid in taken:

@@ -18,6 +18,10 @@ class Shipped(unittest.TestCase):
         for path in shipped:
             self.assertEqual((made / path).read_bytes(), (EXAMPLES / path).read_bytes(), str(path))
 
+    def test_listing_the_shipped_examples_withholds_nothing(self):
+        code, found, _ = inproc(["list"])
+        self.assertFalse([n for n in found["notes"] if n.startswith("withheld")], found["notes"])
+
     def test_every_hand_in_file_is_used_or_held_back_on_purpose(self):
         used = {p.name for p in make_examples.INBOX.iterdir() if p.suffix == ".toml"} - set(make_examples.HELD_BACK)
         argv_names = {a.name for step in make_examples.steps() for a in step if hasattr(a, "name") and a.name.endswith(".toml")}

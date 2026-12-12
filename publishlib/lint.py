@@ -107,7 +107,7 @@ DEFAULT_PATTERNS = (r"by_model: false \(default\)\Z", r"references: not checked 
                     r"references: not checked \(an entry is not of the form <token>:<id>\)\Z", r"version: 1 \(default\)\Z",
                     r"template_version: 1 \(default\)\Z", r"created: \d{4}-\d{2}-\d{2} \(default, the date of the add\)\Z",
                     r"section \d+ required: true \(default\)\Z",
-                    r"product_sha256: [0-9a-f]{64} \(default, the product as stored\)\Z")
+                    r"product_sha256: the hash of the product as stored \(default\)\Z")
 
 
 class FolderUnreadable(Exception):
