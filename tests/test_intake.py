@@ -1,5 +1,6 @@
 """Intake (design 2): hostile hand-in files, the stated defaults and gap notes, the numbering, the caps, the unreadable cases."""
 import json
+import os
 import unittest
 
 from publishlib import norm
@@ -195,21 +196,14 @@ class Caps(unittest.TestCase):
         f = Folder(self)
         many = [{"name": f"S{i}", "statements": [statement("fact", f"t{i}", basis=[f"hunt:H-{j}" for j in range(25)])]}
                 for i in range(55)]
-        found = f.add(product(sections=many), expect=(3,))
-        self.assertTrue(found["cut"])
-        self.assertGreaterEqual(found["data"]["more"], 1)
-        self.assertTrue(any(n.startswith("cut: 5 sections not stored") for n in found["notes"]))
-        self.assertTrue(any(n.startswith("cut: ") and "basis entries not stored" in n for n in found["notes"]))
-        got = stored(f, "products", "PRD-0001.json")
-        self.assertEqual(len(got["sections"]), 50)
-        self.assertLessEqual(max(len(s["statements"][0]["basis"]) for s in got["sections"]), 20)
+        found = f.add(product(sections=many), expect=(1,))
+        self.assertIn("55 sections where 50 are read", " ".join(found["error"]["problems"]))
+        self.assertFalse(os.path.exists(os.path.join(f.data, "products", "PRD-0001.json")))
 
     def test_statements_levels_standards_and_gap_notes_are_cut(self):
         f = Folder(self)
-        f.add(product(sections=[{"name": "S", "statements": [statement("judgement", f"t{i}") for i in range(105)]}]), expect=(3,))
-        got = stored(f, "products", "PRD-0001.json")
-        self.assertEqual(len(got["sections"][0]["statements"]), 100)
-        self.assertLessEqual(len(got["gap_notes"]), 20)
+        found = f.add(product(sections=[{"name": "S", "statements": [statement("judgement", f"t{i}") for i in range(105)]}]), expect=(1,))
+        self.assertIn("105 statements in a section where 100 are read", " ".join(found["error"]["problems"]))
         g = Folder(self)
         found = g.add(standard(levels=[{"label": f"l{i}", "definition": ""} for i in range(60)]),
                       template(id="tpl.big", standards=[f"publish:std.s{i}" for i in range(25)]), expect=(3,))

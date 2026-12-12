@@ -47,6 +47,7 @@ class Reading:
     def __init__(self, kind, row, date=None, stored=False):
         self.kind, self.row, self.date, self.stored = kind, row, date, stored
         self.gaps, self.defaults, self.cuts, self.bad = [], [], [], []
+        self.over = []          # lists longer than a cap that the check depends on: what was not read, said in words (a record with any is not judged)
         self.reads = {TEMPLATE: self.template, STANDARD: self.standard, PRODUCT: self.product, FEEDBACK: self.feedback}[kind]
         self.f = self.reads()
         self.extra = sorted(k for k in row if not (isinstance(k, str) and k in KEYS[kind]))
@@ -84,12 +85,14 @@ class Reading:
         out = [self.line(x, label, item_cap) for x in value[:cap] if isinstance(x, str)]
         return [x for x in out if x], False
 
-    def tables(self, key, cap, label):
+    def tables(self, key, cap, label, judged=True):
         value = self.row.get(key)
         if not isinstance(value, list):
             return [], True
         if len(value) > cap:
             self.cuts.append(f"{len(value) - cap} {label}")
+            if judged:      # levels of a standard are not: a cut one only leaves fewer confidence words, which is stricter
+                self.over.append(f"{len(value)} {label.replace(' not stored', '')} where {cap} are read")
         return value[:cap], False
 
     def version(self, key="version"):
@@ -179,7 +182,7 @@ class Reading:
 
     def standard(self):
         f = {"version": self.version(), "title": self.text("title", GAP["title"])}
-        rows, missing = self.tables("levels", LEVELS_CAP, "levels not stored")
+        rows, missing = self.tables("levels", LEVELS_CAP, "levels not stored", judged=False)
         levels = []
         for number, row in enumerate(rows, 1):
             if not isinstance(row, dict):
@@ -235,6 +238,7 @@ class Reading:
             return [], True
         if len(value) > STATEMENTS_CAP:
             self.cuts.append(f"{len(value) - STATEMENTS_CAP} statements not stored")
+            self.over.append(f"{len(value)} statements in a section where {STATEMENTS_CAP} are read")
         return value[:STATEMENTS_CAP], False
 
     def by_model(self):
@@ -276,6 +280,7 @@ class Reading:
         if isinstance(basis, list):
             if len(basis) > BASIS_CAP:
                 self.cuts.append(f"{len(basis) - BASIS_CAP} basis entries not stored")
+                self.over.append(f"{len(basis)} basis entries in a statement where {BASIS_CAP} are read")
             kept = [x for x in (self.line(b, "basis entry") for b in basis[:BASIS_CAP] if isinstance(b, str)) if x]
             # nothing honest is refused, and nothing that is neither a reference nor a hash with a locator is stored: such an
             # entry may be case data copied in (ruling R5)
@@ -291,6 +296,7 @@ class Reading:
         if isinstance(rests, list):
             if len(rests) > RESTS_CAP:
                 self.cuts.append(f"{len(rests) - RESTS_CAP} rests_on entries not stored")
+                self.over.append(f"{len(rests)} rests_on entries in a statement where {RESTS_CAP} are read")
             numbers = [n for n in rests[:RESTS_CAP] if type(n) is int and -10 ** 9 < n < 10 ** 9]
         if not fact:
             if confidence is None:

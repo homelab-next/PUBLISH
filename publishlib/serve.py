@@ -278,7 +278,8 @@ def derive_check(library, product, arguments, snaps):
     template = library.template_of(product)
     given, notes = library.supplied(product, arguments)
     result = checks.run(product.fields, template.fields if template is not None else None,
-                        library.confidence_words(template), library.derived.state[product.rid], given)
+                        library.confidence_words(template), library.derived.state[product.rid], given, over=product.over,
+                        template_over=template.over if template is not None else ())
     stale = False
     if template is not None and library.derived.superseded(template.rid):
         notes.append(f"template {template.rid} is superseded by {', '.join(library.derived.replaced_by[template.rid])}: "

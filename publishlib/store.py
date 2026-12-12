@@ -82,6 +82,7 @@ class Record:
     def __init__(self, kind, ident, version, fields, sha, bind, file, private=False):
         self.kind, self.id, self.version, self.fields, self.sha, self.bind, self.file = kind, ident, version, fields, sha, bind, file
         self.private = private
+        self.over = []              # what the check depends on that was longer than a read cap: such a record is not judged
 
     @property
     def rid(self):
@@ -100,6 +101,7 @@ class Decision:
 
 class Store:
     def __init__(self):
+        self.over = {}              # rid -> what a record holds beyond the read caps, until its Record is made
         self.records = {}           # rid -> Record
         self.decisions = {}         # DEC id -> Decision
         self.notes = []
@@ -192,6 +194,7 @@ def _fields(store, kind, rid, document):
     reading = norm.Reading(kind, document, stored=True)
     f = dict(reading.f)
     f.update({"schema": SCHEMAS[kind], "id": document["id"]})
+    store.over[rid] = list(dict.fromkeys(reading.over))
     if kind not in VERSIONED:
         f.pop("version", None)
     for key, cap in (("gap_notes", GAP_NOTES_CAP), ("defaults", DEFAULTS_CAP)):
@@ -292,6 +295,7 @@ def read_records(store, kind, path, private=False, known=None):
         if fields["content_hash"] != sha:
             store.notes.append(f"hash: the content_hash of {rid} does not recompute")
         store.records[rid] = Record(kind, ident, version, fields, sha, bind, f"{label}/{name}", private)
+        store.records[rid].over = store.over.pop(rid, [])
 
 
 def _decision_fields(document):

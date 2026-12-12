@@ -36,13 +36,30 @@ class Caps(unittest.TestCase):
         self.assertEqual(len(got["sections"][0]["statements"][0]["text"]), 1000)
         self.assertEqual(len(got["sections"][0]["statements"][0]["basis"][0]), 1000)
 
+    def test_a_fact_with_more_sources_than_the_cap_is_refused_and_never_judged_on_the_kept_ones(self):
+        many = [statement("fact", "t", basis=[f"hunt:H-{k}" for k in range(30)])]
+        found = Folder(self).add(product(sections=[{"name": "S", "statements": many}]), expect=(1,))
+        self.assertIn("30 basis entries in a statement where 20 are read", " ".join(found["error"]["problems"]))
+        # a stored file edited by hand to hold more: the check withholds, whatever markings are given
+        f = Folder(self)
+        f.base()
+        path = f.data / "products" / "PRD-0001.json"
+        record = json.loads(path.read_text(encoding="utf-8"))
+        record["sections"][0]["statements"][0]["kind"] = "fact"
+        record["sections"][0]["statements"][0]["basis"] = [f"hunt:H-{k}" for k in range(30)]
+        path.write_text(json.dumps(record), encoding="utf-8")
+        marks = [x for k in range(20) for x in ("--marking", f"hunt:H-{k}=TLP:GREEN")]
+        code, found, _ = f.run("check", "PRD-0001", *marks)
+        self.assertEqual(found["data"]["releasable"], "no")
+        self.assertTrue(any("cannot be judged" in r for r in found["data"]["reasons"]), found["data"]["reasons"])
+
     def test_the_counted_caps(self):
         f = Folder(self)
         f.add(product(sections=[{"name": "S", "statements": [statement("fact", "t")] * 100}] * 50))
         got = self.stored(f)
         self.assertEqual((len(got["sections"]), len(got["sections"][0]["statements"])), (50, 100))
-        found = Folder(self).add(product(sections=[{"name": "S", "statements": [statement("fact", "t")] * 101}] * 51), expect=(3,))
-        self.assertEqual(found["data"]["more"], 2)
+        found = Folder(self).add(product(sections=[{"name": "S", "statements": [statement("fact", "t")] * 101}] * 51), expect=(1,))
+        self.assertIn("101 statements in a section where 100 are read", " ".join(found["error"]["problems"]))
 
     def test_gap_notes_are_at_most_20(self):
         f = Folder(self)

@@ -63,7 +63,7 @@ def inputs_of(f):
     return found
 
 
-def run(f, template, words, state, supplied):
+def run(f, template, words, state, supplied, over=(), template_over=()):
     """The Result of a product `f` (its stored fields) with its template's fields (None: not stored), the confidence words, its
     computed state and `supplied` ({ref: the marking word the strictest of the arguments and the overlay give})."""
     out = Result()
@@ -86,6 +86,10 @@ def run(f, template, words, state, supplied):
         else:
             out.inputs.append((ref, None))
     out.floor = markings.strictest(seen)
+    for said in over:
+        reasons.append(f"product is longer than it can be read ({_name(said)}), so it cannot be judged")
+    for said in template_over:
+        reasons.append(f"template is longer than it can be read ({_name(said)}), so its required sections cannot be checked")
     if template is None:
         reasons.append(no_template(f, out.notes))
     else:

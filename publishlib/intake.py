@@ -162,7 +162,7 @@ def id_of(kind, row, title):
 
 
 def make_record(kind, row, snaps, date):
-    """(the record as it is stored but for its ID and hash, the notes for the answer, the cuts): one document."""
+    """(the record as it is stored but for its ID and hash, the notes for the answer, the cuts, what is over a cap the check depends on): one document."""
     reading = norm.Reading(kind, row, date)
     f = dict(reading.f)
     notes = []
@@ -185,7 +185,7 @@ def make_record(kind, row, snaps, date):
         if len(extra) > UNKNOWN_SHOWN:
             names += f" and {len(extra) - UNKNOWN_SHOWN} more"
         notes.append(f"{len(extra)} unknown {'key' if len(extra) == 1 else 'keys'} ignored: {names}")
-    return f, notes, cuts
+    return f, notes, cuts, list(dict.fromkeys(reading.over))
 
 
 def seal(f):
@@ -293,7 +293,13 @@ def run_add(library, root, files, date, snaps):
             row.update(result="unreadable", reason="names no kind of record it can be read as (no schema, no known ID prefix)")
             notes.append(f"{label}: {row['reason']}")
             continue
-        f, more_notes, cuts = make_record(kind, document, snaps, date)
+        f, more_notes, cuts, over = make_record(kind, document, snaps, date)
+        if over:                    # what the check depends on is never cut: a fact with more sources than are read is not judged on the kept ones
+            row.update(result="refused", reason="is longer than PUBLISH reads and would be cut: " + "; ".join(over)
+                       + " (split it, or shorten it, and add it again)")
+            notes.append(f"{label}: {row['reason']}")
+            refused += 1
+            continue
         notes += [f"{label}: {n}" for n in more_notes]
         notes += cuts
         row["cuts"] = cuts
