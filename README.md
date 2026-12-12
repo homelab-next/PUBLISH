@@ -25,10 +25,10 @@ override it); what was settled while building: `docs/notes.md`.
 `publish check PRD-NNNN` says `releasable: yes` or `no` and EVERY reason, in the design's words:
 
 ```sh
-publish check PRD-0001 --marking hunt:HNT-0001=TLP:AMBER --marking clear:INC-0001=TLP:GREEN
-publish check PRD-0001                       # no marking supplied for its inputs: not releasable until a person gives them
-publish check PRD-0002 --json
-publish check PRD-0004 --marking hunt:HNT-0001=TLP:AMBER --marking hunt:HNT-0002=TLP:GREEN
+python3 -m publishlib check PRD-0001 --marking hunt:HNT-0001=TLP:AMBER --marking clear:INC-0001=TLP:GREEN
+python3 -m publishlib check PRD-0001                       # no marking supplied for its inputs: not releasable until a person gives them
+python3 -m publishlib check PRD-0002 --json
+python3 -m publishlib check PRD-0004 --marking hunt:HNT-0001=TLP:AMBER --marking hunt:HNT-0002=TLP:GREEN
 ```
 
 The reasons come in one order: the template that is not stored, the required sections, each statement in order, the marking, the
@@ -44,26 +44,28 @@ supplied; a statement is `suggested` (model-drafted, not taken by a person in a 
 
 ## Commands
 
+There is no installed script: every command is run from a checkout as `python3 -m publishlib ...`; in the prose `publish` stands for that.
+
 ```sh
-publish describe --json
-publish catalogue --json
-publish list --kind product
-publish list --state approved-stated
-publish get PRD-0001
-publish get PRD-0001 --section statements
-publish gaps
-publish template product
-publish draft --template tpl.status-update
-publish render PRD-0001 --format text --marking hunt:HNT-0001=TLP:AMBER --marking clear:INC-0001=TLP:GREEN
-publish render PRD-0002 --format markdown
-publish export --for asq --as-of 2026-12-01
-publish export --for learn
-publish add publishlib/data/inbox/product-weekly-status.toml --date 2026-01-02
-publish approve PRD-0002 --by "B. Reviewer" --date 2026-03-12
-publish reject PRD-0002 --by "B. Reviewer" --date 2026-03-12 --reason "The basis is too thin."
-publish scenarios
-publish lint                                 # exit 3: the independent checker over the folder; only notes (`check` is the product check)
-publish get PRD-9999                         # exit 2: unknown ID
+python3 -m publishlib describe --json
+python3 -m publishlib catalogue --json
+python3 -m publishlib list --kind product
+python3 -m publishlib list --state approved-stated
+python3 -m publishlib get PRD-0001
+python3 -m publishlib get PRD-0001 --section statements
+python3 -m publishlib gaps
+python3 -m publishlib template product
+python3 -m publishlib draft --template tpl.status-update
+python3 -m publishlib render PRD-0001 --format text --marking hunt:HNT-0001=TLP:AMBER --marking clear:INC-0001=TLP:GREEN
+python3 -m publishlib render PRD-0002 --format markdown
+python3 -m publishlib export --for asq --as-of 2026-12-01
+python3 -m publishlib export --for learn
+python3 -m publishlib add publishlib/data/inbox/product-weekly-status.toml --date 2026-01-02
+python3 -m publishlib approve PRD-0002 --by "B. Reviewer" --date 2026-03-12
+python3 -m publishlib reject PRD-0002 --by "B. Reviewer" --date 2026-03-12 --reason "The basis is too thin."
+python3 -m publishlib scenarios
+python3 -m publishlib lint                                 # exit 3: the independent checker over the folder; only notes (`check` is the product check)
+python3 -m publishlib get PRD-9999                         # exit 2: unknown ID
 ```
 
 Without `--data` the commands read the shipped invented examples, and `add`, `approve` and `reject` are a dry run: they say what

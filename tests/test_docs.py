@@ -10,13 +10,21 @@ def commands():
     text = (REPO / "README.md").read_text(encoding="utf-8")
     for block in re.findall(r"```sh\n(.*?)```", text, re.S):
         for line in block.splitlines():
-            if line.startswith("publish "):
+            if line.startswith("python3 -m publishlib "):
                 said, _, comment = line.partition("#")
                 want = re.search(r"exit (\d)", comment)
-                yield shlex.split(said)[1:], int(want.group(1)) if want else 0
+                yield shlex.split(said)[3:], int(want.group(1)) if want else 0
 
 
 class Readme(unittest.TestCase):
+    def test_no_command_is_shown_by_a_bare_name_that_does_not_exist(self):
+        """There is no installed script (no pyproject): a fenced command is run as `python3 -m publishlib`, never as `publish ...`."""
+        text = (REPO / "README.md").read_text(encoding="utf-8")
+        for block in re.findall(r"```sh\n(.*?)```", text, re.S):
+            for line in block.splitlines():
+                self.assertFalse(line.startswith("publish "), line)
+        self.assertIn("python3 -m publishlib", text)
+
     def test_every_command_runs_with_the_exit_it_says(self):
         found = list(commands())
         self.assertGreaterEqual(len(found), 15)
@@ -47,7 +55,7 @@ class Readme(unittest.TestCase):
         from publishlib import describe
         text = (REPO / "README.md").read_text(encoding="utf-8")
         for command in describe.COMMANDS:
-            self.assertIn(f"publish {command['name']}", text, command["name"])
+            self.assertIn(f"publishlib {command['name']}", text, command["name"])
 
     def test_every_tool_of_the_server_is_in_the_readme(self):
         from publishlib import mcp
