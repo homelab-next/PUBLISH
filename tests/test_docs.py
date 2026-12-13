@@ -6,8 +6,15 @@ import unittest
 from .support import REPO, run
 
 
+PAGES = ("README.md", "docs/usage.md")
+
+
+def pages_text():
+    return "\n".join((REPO / page).read_text(encoding="utf-8") for page in PAGES)
+
+
 def commands():
-    text = (REPO / "README.md").read_text(encoding="utf-8")
+    text = pages_text()
     for block in re.findall(r"```sh\n(.*?)```", text, re.S):
         for line in block.splitlines():
             if line.startswith("python3 -m publishlib "):
@@ -19,7 +26,7 @@ def commands():
 class Readme(unittest.TestCase):
     def test_no_command_is_shown_by_a_bare_name_that_does_not_exist(self):
         """There is no installed script (no pyproject): a fenced command is run as `python3 -m publishlib`, never as `publish ...`."""
-        text = (REPO / "README.md").read_text(encoding="utf-8")
+        text = pages_text()
         for block in re.findall(r"```sh\n(.*?)```", text, re.S):
             for line in block.splitlines():
                 self.assertFalse(line.startswith("publish "), line)
@@ -35,12 +42,12 @@ class Readme(unittest.TestCase):
                 self.assertNotIn("Traceback", out + err)
 
     def test_the_readme_holds_no_machine_path_or_address(self):
-        text = (REPO / "README.md").read_text(encoding="utf-8")
+        text = pages_text()
         for pattern in ("/" + "home" + "/", "/" + "Users" + "/", "/dev" + "/shm", r"\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b"):
             self.assertIsNone(re.search(pattern, text), pattern)
 
     def test_it_says_what_is_built_and_what_is_not(self):
-        text = (REPO / "README.md").read_text(encoding="utf-8")
+        text = pages_text()
         for word in ("Built:", "Not built:", "MCP server", "danger screen", "NOT RELEASABLE"):
             self.assertIn(word, text)
 
@@ -53,13 +60,13 @@ class Readme(unittest.TestCase):
 
     def test_every_command_the_library_has_is_in_the_readme(self):
         from publishlib import describe
-        text = (REPO / "README.md").read_text(encoding="utf-8")
+        text = pages_text()
         for command in describe.COMMANDS:
             self.assertIn(f"publishlib {command['name']}", text, command["name"])
 
     def test_every_tool_of_the_server_is_in_the_readme(self):
         from publishlib import mcp
-        text = (REPO / "README.md").read_text(encoding="utf-8")
+        text = pages_text()
         for tool in mcp.TOOL_LIST:
             self.assertIn(tool["name"], text)
 
