@@ -74,3 +74,6 @@ PUBLISH is the products library of the family. See
 - `docs/testing.md`: the tests
 
 Tests: `python3 -m unittest discover -t . -s tests`
+
+Before a push: `tools/check` (the privacy scan, the copies, the suite).
+Pre-push hook: `tools/install-prepush-hook.sh`.
