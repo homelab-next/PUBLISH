@@ -33,7 +33,7 @@ def run(root, catalogues, as_of, private):
                                     f"{'problem' if len(problems) == 1 else 'problems'}", problems=shown, private=private)
         return document, contract.exit_of(document)
     more = max(0, len(notes) - NOTE_CAP)
-    data = {"problems": 0, "notes": len(notes), "more": more, "text": f"0 problems, {len(notes)} notes"}
+    data = {"problems": 0, "notes": len(notes), "more": more, "text": f"0 problems, {len(notes)} {'note' if len(notes) == 1 else 'notes'} from the checker"}
     shown = notes[:NOTE_CAP] + ([f"cut: {more} more notes"] if more else [])
     if as_of is None:
         shown.append("dates were not judged: no --as-of date was given")
